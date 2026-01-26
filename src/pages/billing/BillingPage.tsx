@@ -196,7 +196,7 @@ export default function BillingPage() {
     }
   };
 
-  const handlePrintBill = () => {
+  const handlePrintBill = async () => {
     if (!selectedPatient) {
       toast.error('Please select a patient');
       return;
@@ -207,6 +207,20 @@ export default function BillingPage() {
     }
 
     const displayBillNumber = savedBillNumber || 'DRAFT';
+
+    // Convert logo to base64
+    let logoBase64 = '';
+    try {
+      const response = await fetch('/images/logo.png');
+      const blob = await response.blob();
+      logoBase64 = await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result as string);
+        reader.readAsDataURL(blob);
+      });
+    } catch (e) {
+      console.error('Failed to load logo:', e);
+    }
 
     const billHTML = `
       <!DOCTYPE html>
@@ -336,7 +350,7 @@ export default function BillingPage() {
               <div>Cell: 9585747555</div>
             </div>
             <div class="header-center">
-              <img src="/images/logo.png" alt="Logo" class="logo" />
+              ${logoBase64 ? `<img src="${logoBase64}" alt="Logo" class="logo" />` : ''}
             </div>
             <div class="header-right">
               <div>R.S. Road,</div>
