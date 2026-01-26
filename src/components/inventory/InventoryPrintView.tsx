@@ -40,7 +40,7 @@ export const InventoryPrintView = forwardRef<HTMLDivElement, InventoryPrintViewP
             <p className="text-gray-600">Low Stock</p>
           </div>
           <div className="p-3 border border-gray-300 rounded text-center">
-            <p className="text-2xl font-bold">${totalValue.toFixed(2)}</p>
+            <p className="text-2xl font-bold">₹{totalValue.toLocaleString('en-IN')}</p>
             <p className="text-gray-600">Total Value</p>
           </div>
         </div>
@@ -70,8 +70,8 @@ export const InventoryPrintView = forwardRef<HTMLDivElement, InventoryPrintViewP
                   <td className="py-2 font-medium">{medicine.name}</td>
                   <td className="py-2">{medicine.category}</td>
                   <td className="py-2 text-right">{medicine.quantity}</td>
-                  <td className="py-2 text-right">${Number(medicine.price_per_unit).toFixed(2)}</td>
-                  <td className="py-2 text-right font-medium">${value.toFixed(2)}</td>
+                  <td className="py-2 text-right">₹{Number(medicine.price_per_unit).toLocaleString('en-IN')}</td>
+                  <td className="py-2 text-right font-medium">₹{value.toLocaleString('en-IN')}</td>
                   <td className="py-2">{new Date(medicine.expiry_date).toLocaleDateString()}</td>
                   <td className="py-2">
                     <span className={isLowStock ? 'text-orange-600 font-medium' : ''}>
@@ -85,7 +85,7 @@ export const InventoryPrintView = forwardRef<HTMLDivElement, InventoryPrintViewP
           <tfoot>
             <tr className="border-t-2 border-black font-bold">
               <td colSpan={5} className="py-3 text-right">Total Inventory Value:</td>
-              <td className="py-3 text-right">${totalValue.toFixed(2)}</td>
+              <td className="py-3 text-right">₹{totalValue.toLocaleString('en-IN')}</td>
               <td colSpan={2}></td>
             </tr>
           </tfoot>

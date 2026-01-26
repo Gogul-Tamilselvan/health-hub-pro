@@ -180,7 +180,7 @@ export default function MedicinesList() {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="price">Price per Unit ($) *</Label>
+                  <Label htmlFor="price">Price per Unit (₹) *</Label>
                   <Input 
                     id="price" 
                     type="number" 
@@ -274,7 +274,7 @@ export default function MedicinesList() {
           </div>
           <div>
             <p className="text-2xl font-bold">
-              ${(medicines || []).reduce((sum, m) => sum + (m.quantity * Number(m.price_per_unit)), 0).toFixed(0)}
+              ₹{(medicines || []).reduce((sum, m) => sum + (m.quantity * Number(m.price_per_unit)), 0).toLocaleString('en-IN')}
             </p>
             <p className="text-sm text-muted-foreground">Total Value</p>
           </div>
@@ -370,9 +370,9 @@ export default function MedicinesList() {
                             <AlertTriangle className="inline w-4 h-4 ml-1" />
                           )}
                         </td>
-                        <td>${Number(medicine.price_per_unit).toFixed(2)}</td>
+                        <td>₹{Number(medicine.price_per_unit).toLocaleString('en-IN')}</td>
                         <td className="font-medium">
-                          ${(medicine.quantity * Number(medicine.price_per_unit)).toFixed(2)}
+                          ₹{(medicine.quantity * Number(medicine.price_per_unit)).toLocaleString('en-IN')}
                         </td>
                         <td className={cn(isExpiringSoon && "text-destructive")}>
                           {new Date(medicine.expiry_date).toLocaleDateString()}

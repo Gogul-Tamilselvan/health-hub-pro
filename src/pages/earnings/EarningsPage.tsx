@@ -6,16 +6,18 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { 
   Printer, 
-  DollarSign,
+  IndianRupee,
   TrendingUp,
   Calendar,
   CreditCard,
   Building2,
   Pill,
-  Download
+  Download,
+  Loader2
 } from 'lucide-react';
-import { mockEarnings, getEarningsChartData } from '@/data/mockData';
+import { useEarnings, useEarningsStats } from '@/hooks/useEarnings';
 import { cn } from '@/lib/utils';
+import { formatCurrency, currencyWithSymbol } from '@/lib/currency';
 import {
   Select,
   SelectContent,
@@ -42,19 +44,19 @@ export default function EarningsPage() {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
 
-  const earningsData = getEarningsChartData();
+  const { data: earnings, isLoading } = useEarnings(startDate || undefined, endDate || undefined);
+  const { data: stats } = useEarningsStats();
 
-  // Calculate totals
-  const totalEarnings = mockEarnings.reduce((sum, e) => sum + e.amount, 0);
-  const consultationTotal = mockEarnings.filter(e => e.type === 'consultation').reduce((sum, e) => sum + e.amount, 0);
-  const admissionTotal = mockEarnings.filter(e => e.type === 'admission').reduce((sum, e) => sum + e.amount, 0);
-  const medicineTotal = mockEarnings.filter(e => e.type === 'medicine').reduce((sum, e) => sum + e.amount, 0);
+  const totalEarnings = stats?.total || 0;
+  const consultationTotal = stats?.byType?.consultation || 0;
+  const admissionTotal = stats?.byType?.admission || 0;
+  const medicineTotal = stats?.byType?.medicine || 0;
 
   const pieData = [
     { name: 'Consultation', value: consultationTotal, color: 'hsl(160, 84%, 39%)' },
     { name: 'Admission', value: admissionTotal, color: 'hsl(175, 70%, 41%)' },
     { name: 'Medicine', value: medicineTotal, color: 'hsl(160, 40%, 60%)' },
-  ];
+  ].filter(item => item.value > 0);
 
   const handlePrint = () => {
     window.print();
@@ -65,7 +67,7 @@ export default function EarningsPage() {
       case 'consultation': return CreditCard;
       case 'admission': return Building2;
       case 'medicine': return Pill;
-      default: return DollarSign;
+      default: return IndianRupee;
     }
   };
 
@@ -77,6 +79,16 @@ export default function EarningsPage() {
       default: return 'text-muted-foreground bg-muted';
     }
   };
+
+  if (isLoading) {
+    return (
+      <MainLayout requiredRoles={['receptionist']}>
+        <div className="flex items-center justify-center h-64">
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        </div>
+      </MainLayout>
+    );
+  }
 
   return (
     <MainLayout requiredRoles={['receptionist']}>
@@ -98,30 +110,29 @@ export default function EarningsPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <StatCard
           title="Total Earnings"
-          value={`$${totalEarnings.toLocaleString()}`}
+          value={formatCurrency(totalEarnings)}
           subtitle="All time revenue"
-          icon={DollarSign}
+          icon={IndianRupee}
           variant="primary"
-          trend={{ value: 12, isPositive: true }}
         />
         <StatCard
           title="Consultation Fees"
-          value={`$${consultationTotal.toLocaleString()}`}
-          subtitle={`${mockEarnings.filter(e => e.type === 'consultation').length} consultations`}
+          value={formatCurrency(consultationTotal)}
+          subtitle="Consultation charges"
           icon={CreditCard}
           variant="default"
         />
         <StatCard
           title="Admission Charges"
-          value={`$${admissionTotal.toLocaleString()}`}
-          subtitle={`${mockEarnings.filter(e => e.type === 'admission').length} admissions`}
+          value={formatCurrency(admissionTotal)}
+          subtitle="Admission fees"
           icon={Building2}
           variant="default"
         />
         <StatCard
           title="Medicine Billing"
-          value={`$${medicineTotal.toLocaleString()}`}
-          subtitle={`${mockEarnings.filter(e => e.type === 'medicine').length} transactions`}
+          value={formatCurrency(medicineTotal)}
+          subtitle="Medicine sales"
           icon={Pill}
           variant="default"
         />
@@ -155,104 +166,87 @@ export default function EarningsPage() {
             className="w-full md:w-[180px]"
             placeholder="End date"
           />
-          <Button variant="outline" className="md:ml-auto">
-            Apply Filter
+          <Button 
+            variant="outline" 
+            className="md:ml-auto"
+            onClick={() => {
+              setStartDate('');
+              setEndDate('');
+            }}
+          >
+            Clear Filter
           </Button>
         </div>
       </div>
 
       {/* Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-        {/* Revenue Trend */}
+        {/* Revenue Distribution */}
         <div className="lg:col-span-2 card-medical p-6">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h3 className="text-lg font-semibold text-foreground">Revenue Trend</h3>
-              <p className="text-sm text-muted-foreground">Monthly breakdown</p>
+              <h3 className="text-lg font-semibold text-foreground">Revenue Distribution</h3>
+              <p className="text-sm text-muted-foreground">By category</p>
             </div>
             <TrendingUp className="w-5 h-5 text-primary" />
           </div>
-          <ResponsiveContainer width="100%" height={300}>
-            <AreaChart data={earningsData}>
-              <defs>
-                <linearGradient id="colorTotal" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="hsl(160, 84%, 39%)" stopOpacity={0.3}/>
-                  <stop offset="95%" stopColor="hsl(160, 84%, 39%)" stopOpacity={0}/>
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(160, 20%, 90%)" />
-              <XAxis dataKey="month" stroke="hsl(160, 15%, 45%)" fontSize={12} />
-              <YAxis stroke="hsl(160, 15%, 45%)" fontSize={12} />
-              <Tooltip 
-                contentStyle={{ 
-                  background: 'hsl(0, 0%, 100%)', 
-                  border: '1px solid hsl(160, 20%, 90%)',
-                  borderRadius: '8px',
-                  boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)'
-                }}
-              />
-              <Area 
-                type="monotone" 
-                dataKey="consultation" 
-                stackId="1"
-                stroke="hsl(160, 84%, 39%)" 
-                fill="hsl(160, 84%, 39%)"
-                fillOpacity={0.6}
-              />
-              <Area 
-                type="monotone" 
-                dataKey="admission" 
-                stackId="1"
-                stroke="hsl(175, 70%, 41%)" 
-                fill="hsl(175, 70%, 41%)"
-                fillOpacity={0.6}
-              />
-              <Area 
-                type="monotone" 
-                dataKey="medicine" 
-                stackId="1"
-                stroke="hsl(160, 40%, 60%)" 
-                fill="hsl(160, 40%, 60%)"
-                fillOpacity={0.6}
-              />
-            </AreaChart>
-          </ResponsiveContainer>
+          {pieData.length === 0 ? (
+            <div className="flex items-center justify-center h-[300px] text-muted-foreground">
+              No earnings data available
+            </div>
+          ) : (
+            <ResponsiveContainer width="100%" height={300}>
+              <PieChart>
+                <Pie
+                  data={pieData}
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={60}
+                  outerRadius={100}
+                  paddingAngle={5}
+                  dataKey="value"
+                  label={({ name, value }) => `${name}: ${formatCurrency(value)}`}
+                >
+                  {pieData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.color} />
+                  ))}
+                </Pie>
+                <Tooltip 
+                  formatter={(value: number) => [formatCurrency(value), '']}
+                  contentStyle={{ 
+                    background: 'hsl(0, 0%, 100%)', 
+                    border: '1px solid hsl(160, 20%, 90%)',
+                    borderRadius: '8px'
+                  }}
+                />
+                <Legend />
+              </PieChart>
+            </ResponsiveContainer>
+          )}
         </div>
 
-        {/* Revenue Distribution */}
+        {/* Summary */}
         <div className="card-medical p-6">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h3 className="text-lg font-semibold text-foreground">Distribution</h3>
-              <p className="text-sm text-muted-foreground">By category</p>
+              <h3 className="text-lg font-semibold text-foreground">Summary</h3>
+              <p className="text-sm text-muted-foreground">Quick stats</p>
             </div>
           </div>
-          <ResponsiveContainer width="100%" height={300}>
-            <PieChart>
-              <Pie
-                data={pieData}
-                cx="50%"
-                cy="50%"
-                innerRadius={60}
-                outerRadius={100}
-                paddingAngle={5}
-                dataKey="value"
-              >
-                {pieData.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={entry.color} />
-                ))}
-              </Pie>
-              <Tooltip 
-                formatter={(value: number) => [`$${value.toLocaleString()}`, '']}
-                contentStyle={{ 
-                  background: 'hsl(0, 0%, 100%)', 
-                  border: '1px solid hsl(160, 20%, 90%)',
-                  borderRadius: '8px'
-                }}
-              />
-              <Legend />
-            </PieChart>
-          </ResponsiveContainer>
+          <div className="space-y-4">
+            <div className="p-4 rounded-lg bg-primary/10">
+              <p className="text-sm text-muted-foreground">Total Revenue</p>
+              <p className="text-2xl font-bold text-primary">{formatCurrency(totalEarnings)}</p>
+            </div>
+            <div className="p-4 rounded-lg bg-muted">
+              <p className="text-sm text-muted-foreground">This Month</p>
+              <p className="text-xl font-semibold">{formatCurrency(stats?.monthlyTotal || 0)}</p>
+            </div>
+            <div className="p-4 rounded-lg bg-muted">
+              <p className="text-sm text-muted-foreground">Transactions</p>
+              <p className="text-xl font-semibold">{earnings?.length || 0}</p>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -274,27 +268,39 @@ export default function EarningsPage() {
               </tr>
             </thead>
             <tbody>
-              {mockEarnings.map((earning) => {
-                const Icon = getTypeIcon(earning.type);
-                return (
-                  <tr key={earning.id}>
-                    <td className="text-muted-foreground">
-                      {new Date(earning.date).toLocaleDateString()}
-                    </td>
-                    <td>
-                      <div className="flex items-center gap-2">
-                        <div className={cn("w-8 h-8 rounded-lg flex items-center justify-center", getTypeColor(earning.type))}>
-                          <Icon className="w-4 h-4" />
+              {!earnings || earnings.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="text-center py-8 text-muted-foreground">
+                    No transactions found
+                  </td>
+                </tr>
+              ) : (
+                earnings.map((earning) => {
+                  const Icon = getTypeIcon(earning.type);
+                  return (
+                    <tr key={earning.id}>
+                      <td className="text-muted-foreground">
+                        {new Date(earning.date).toLocaleDateString('en-IN')}
+                      </td>
+                      <td>
+                        <div className="flex items-center gap-2">
+                          <div className={cn("w-8 h-8 rounded-lg flex items-center justify-center", getTypeColor(earning.type))}>
+                            <Icon className="w-4 h-4" />
+                          </div>
+                          <span className="capitalize font-medium">{earning.type}</span>
                         </div>
-                        <span className="capitalize font-medium">{earning.type}</span>
-                      </div>
-                    </td>
-                    <td>{earning.description}</td>
-                    <td className="text-muted-foreground">{earning.patientName || '-'}</td>
-                    <td className="font-semibold text-success">+${earning.amount.toLocaleString()}</td>
-                  </tr>
-                );
-              })}
+                      </td>
+                      <td>{earning.description}</td>
+                      <td className="text-muted-foreground">
+                        {earning.patients?.full_name || '-'}
+                      </td>
+                      <td className="font-semibold text-success">
+                        +{formatCurrency(earning.amount)}
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
             </tbody>
           </table>
         </div>
