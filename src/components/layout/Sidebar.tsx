@@ -7,6 +7,7 @@ import {
   Stethoscope, 
   Pill, 
   DollarSign, 
+  Receipt,
   Settings,
   LogOut,
   Activity,
@@ -33,6 +34,7 @@ const navItems: NavItem[] = [
   { label: 'Add Patient', href: '/patients/new', icon: UserPlus, roles: ['receptionist'] },
   { label: 'Prescriptions', href: '/prescriptions', icon: FileText, roles: ['doctor'] },
   { label: 'Medicines', href: '/medicines', icon: Pill, roles: ['doctor', 'receptionist'] },
+  { label: 'Billing', href: '/billing', icon: Receipt, roles: ['receptionist'] },
   { label: 'Earnings', href: '/earnings', icon: DollarSign, roles: ['receptionist'] },
 ];
 
