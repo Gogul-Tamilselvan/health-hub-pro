@@ -16,7 +16,8 @@ import {
   CheckCircle,
   Loader2,
   Download,
-  Ticket
+  Ticket,
+  CreditCard
 } from 'lucide-react';
 import { usePatients, useMarkAttended, useUpdatePatient } from '@/hooks/usePatients';
 import { cn } from '@/lib/utils';
@@ -81,6 +82,15 @@ export default function PatientsList() {
       toast.success('Patient marked as attended');
     } catch (error: any) {
       toast.error('Failed to update status: ' + error.message);
+    }
+  };
+
+  const handleMarkAsPaid = async (patientId: string) => {
+    try {
+      await updatePatient.mutateAsync({ id: patientId, is_paid: true });
+      toast.success('Patient marked as paid');
+    } catch (error: any) {
+      toast.error('Failed to update payment status: ' + error.message);
     }
   };
 
@@ -260,6 +270,15 @@ export default function PatientsList() {
                               >
                                 <CheckCircle className="w-4 h-4" />
                                 Mark as Attended
+                              </DropdownMenuItem>
+                            )}
+                            {!patient.is_paid && (
+                              <DropdownMenuItem 
+                                className="gap-2"
+                                onClick={() => handleMarkAsPaid(patient.id)}
+                              >
+                                <CreditCard className="w-4 h-4" />
+                                Mark as Paid
                               </DropdownMenuItem>
                             )}
                             <DropdownMenuItem 
