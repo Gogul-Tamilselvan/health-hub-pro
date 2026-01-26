@@ -5,12 +5,11 @@ import { useAuth } from '@/contexts/AuthContext';
 import { 
   Users, 
   UserPlus, 
-  Stethoscope, 
   IndianRupee, 
   Pill, 
   AlertTriangle,
   Calendar,
-  FileText
+  TrendingUp
 } from 'lucide-react';
 import { useDashboardStats } from '@/hooks/useDashboardStats';
 import { usePatients } from '@/hooks/usePatients';
@@ -64,13 +63,6 @@ export default function Dashboard() {
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <StatCard
-          title="Total Patients"
-          value={stats?.totalPatients || 0}
-          subtitle={`${stats?.admittedPatients || 0} currently admitted`}
-          icon={Users}
-          variant="primary"
-        />
-        <StatCard
           title="Today's Admissions"
           value={stats?.todayAdmissions || 0}
           subtitle="New patients today"
@@ -78,106 +70,30 @@ export default function Dashboard() {
           variant="success"
         />
         <StatCard
-          title="Active Doctors"
-          value={stats?.activeDoctors || 0}
-          subtitle="On duty"
-          icon={Stethoscope}
-          variant="default"
+          title="Weekly Earnings"
+          value={formatCurrency(stats?.weeklyEarnings || 0)}
+          subtitle="Last 7 days"
+          icon={TrendingUp}
+          variant="primary"
         />
-        {user?.role === 'receptionist' && (
-          <StatCard
-            title="Monthly Earnings"
-            value={formatCurrency(stats?.monthlyEarnings || 0)}
-            subtitle={`Total: ${formatCurrency(stats?.totalEarnings || 0)}`}
-            icon={IndianRupee}
-            variant="primary"
-          />
-        )}
-        {user?.role === 'doctor' && (
-          <StatCard
-            title="Low Stock Items"
-            value={stats?.lowStockMedicines || 0}
-            subtitle="Needs attention"
-            icon={AlertTriangle}
-            variant="warning"
-          />
-        )}
+        <StatCard
+          title="Monthly Earnings"
+          value={formatCurrency(stats?.monthlyEarnings || 0)}
+          subtitle="This month"
+          icon={IndianRupee}
+          variant="primary"
+        />
+        <StatCard
+          title="Low Stock Alert"
+          value={stats?.lowStockMedicines || 0}
+          subtitle="Medicines need restock"
+          icon={AlertTriangle}
+          variant={stats?.lowStockMedicines ? 'warning' : 'default'}
+        />
       </div>
 
       {/* Main Content */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-        {/* Quick Actions */}
-        <div className="card-medical p-6">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h3 className="text-lg font-semibold text-foreground">Quick Actions</h3>
-              <p className="text-sm text-muted-foreground">Frequently used features</p>
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            {user?.role === 'receptionist' ? (
-              <>
-                <Link 
-                  to="/patients/new"
-                  className="flex flex-col items-center gap-3 p-4 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 transition-all"
-                >
-                  <UserPlus className="w-6 h-6 text-primary" />
-                  <span className="text-sm font-medium text-foreground">Admit Patient</span>
-                </Link>
-                <Link 
-                  to="/patients"
-                  className="flex flex-col items-center gap-3 p-4 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 transition-all"
-                >
-                  <Users className="w-6 h-6 text-primary" />
-                  <span className="text-sm font-medium text-foreground">All Patients</span>
-                </Link>
-                <Link 
-                  to="/medicines"
-                  className="flex flex-col items-center gap-3 p-4 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 transition-all"
-                >
-                  <Pill className="w-6 h-6 text-primary" />
-                  <span className="text-sm font-medium text-foreground">Medicines</span>
-                </Link>
-                <Link 
-                  to="/earnings"
-                  className="flex flex-col items-center gap-3 p-4 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 transition-all"
-                >
-                  <IndianRupee className="w-6 h-6 text-primary" />
-                  <span className="text-sm font-medium text-foreground">Earnings</span>
-                </Link>
-              </>
-            ) : (
-              <>
-                <Link 
-                  to="/doctor/patients"
-                  className="flex flex-col items-center gap-3 p-4 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 transition-all"
-                >
-                  <Stethoscope className="w-6 h-6 text-primary" />
-                  <span className="text-sm font-medium text-foreground">My Patients</span>
-                </Link>
-                <Link 
-                  to="/prescriptions"
-                  className="flex flex-col items-center gap-3 p-4 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 transition-all"
-                >
-                  <FileText className="w-6 h-6 text-primary" />
-                  <span className="text-sm font-medium text-foreground">Prescriptions</span>
-                </Link>
-                <Link 
-                  to="/medicines"
-                  className="flex flex-col items-center gap-3 p-4 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 transition-all"
-                >
-                  <Pill className="w-6 h-6 text-primary" />
-                  <span className="text-sm font-medium text-foreground">View Medicines</span>
-                </Link>
-                <div className="flex flex-col items-center gap-3 p-4 rounded-lg border border-border bg-muted/30">
-                  <Calendar className="w-6 h-6 text-muted-foreground" />
-                  <span className="text-sm font-medium text-muted-foreground">Schedule</span>
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Recent Patients */}
         <div className="card-medical p-6">
           <div className="flex items-center justify-between mb-6">
@@ -225,72 +141,51 @@ export default function Dashboard() {
             </div>
           )}
         </div>
-      </div>
 
-      {/* Bottom Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Low Stock Medicines - Receptionist Only */}
-        {user?.role === 'receptionist' && (
-          <div className="card-medical p-6">
-            <div className="flex items-center justify-between mb-6">
-              <div>
-                <h3 className="text-lg font-semibold text-foreground">Low Stock Alert</h3>
-                <p className="text-sm text-muted-foreground">Medicines needing restock</p>
-              </div>
-              <div className="flex items-center gap-2">
-                {(lowStockMedicines?.length || 0) > 0 && (
-                  <span className="w-2 h-2 rounded-full bg-destructive animate-pulse" />
-                )}
-                <Link to="/medicines" className="text-sm text-primary hover:underline">View all</Link>
-              </div>
+        {/* Low Stock Medicines */}
+        <div className="card-medical p-6">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h3 className="text-lg font-semibold text-foreground">Low Stock Alert</h3>
+              <p className="text-sm text-muted-foreground">Medicines needing restock</p>
             </div>
-            {!lowStockMedicines || lowStockMedicines.length === 0 ? (
-              <div className="text-center py-8 text-muted-foreground">
-                <Pill className="w-12 h-12 mx-auto mb-3 opacity-50" />
-                <p>All medicines are well stocked</p>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {lowStockMedicines.slice(0, 5).map((medicine) => (
-                  <div 
-                    key={medicine.id} 
-                    className="flex items-center justify-between p-3 rounded-lg bg-destructive/5 border border-destructive/20"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-lg bg-destructive/10 flex items-center justify-center">
-                        <Pill className="w-5 h-5 text-destructive" />
-                      </div>
-                      <div>
-                        <p className="font-medium text-foreground">{medicine.name}</p>
-                        <p className="text-sm text-muted-foreground">{medicine.category}</p>
-                      </div>
+            <div className="flex items-center gap-2">
+              {(lowStockMedicines?.length || 0) > 0 && (
+                <span className="w-2 h-2 rounded-full bg-destructive animate-pulse" />
+              )}
+              <Link to="/medicines" className="text-sm text-primary hover:underline">View all</Link>
+            </div>
+          </div>
+          {!lowStockMedicines || lowStockMedicines.length === 0 ? (
+            <div className="text-center py-8 text-muted-foreground">
+              <Pill className="w-12 h-12 mx-auto mb-3 opacity-50" />
+              <p>All medicines are well stocked</p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {lowStockMedicines.slice(0, 5).map((medicine) => (
+                <div 
+                  key={medicine.id} 
+                  className="flex items-center justify-between p-3 rounded-lg bg-destructive/5 border border-destructive/20"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-destructive/10 flex items-center justify-center">
+                      <Pill className="w-5 h-5 text-destructive" />
                     </div>
-                    <div className="text-right">
-                      <p className="text-destructive font-semibold">{medicine.quantity} left</p>
-                      <p className="text-xs text-muted-foreground">Min: {medicine.low_stock_threshold}</p>
+                    <div>
+                      <p className="font-medium text-foreground">{medicine.name}</p>
+                      <p className="text-sm text-muted-foreground">{medicine.category}</p>
                     </div>
                   </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Today's Schedule for doctors */}
-        {user?.role === 'doctor' && (
-          <div className="card-medical p-6">
-            <div className="flex items-center justify-between mb-6">
-              <div>
-                <h3 className="text-lg font-semibold text-foreground">Today's Schedule</h3>
-                <p className="text-sm text-muted-foreground">Your appointments</p>
-              </div>
+                  <div className="text-right">
+                    <p className="text-destructive font-semibold">{medicine.quantity} left</p>
+                    <p className="text-xs text-muted-foreground">Min: {medicine.low_stock_threshold}</p>
+                  </div>
+                </div>
+              ))}
             </div>
-            <div className="text-center py-8 text-muted-foreground">
-              <Calendar className="w-12 h-12 mx-auto mb-3 opacity-50" />
-              <p>No appointments scheduled</p>
-            </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </MainLayout>
   );
