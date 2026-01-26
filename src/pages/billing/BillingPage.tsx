@@ -560,7 +560,7 @@ export default function BillingPage() {
                             <p className="font-medium text-sm">{medicine.name}</p>
                             <p className="text-xs text-muted-foreground">{formatCurrency(medicine.price_per_unit)}</p>
                           </div>
-                          <span className={`text-xs ${medicine.quantity <= (medicine.low_stock_threshold || 10) ? 'text-destructive font-medium' : 'text-muted-foreground'}`}>
+                          <span className={`text-xs font-medium ${medicine.quantity === 0 ? 'text-destructive' : medicine.quantity <= (medicine.low_stock_threshold || 10) ? 'text-warning' : 'text-muted-foreground'}`}>
                             {medicine.quantity} in stock
                           </span>
                         </button>
@@ -585,6 +585,12 @@ export default function BillingPage() {
                     min="1"
                     value={quantity}
                     onChange={(e) => setQuantity(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && selectedMedicineId) {
+                        e.preventDefault();
+                        handleAddItem();
+                      }
+                    }}
                   />
                 </div>
                 <Button 
