@@ -16,7 +16,7 @@ interface AuthContextType {
   session: Session | null;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
-  signup: (email: string, password: string, fullName: string, role: AppRole) => Promise<{ success: boolean; error?: string }>;
+  signup: (email: string, password: string, fullName: string) => Promise<{ success: boolean; error?: string }>;
   logout: () => Promise<void>;
   isAuthenticated: boolean;
 }
@@ -125,8 +125,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signup = async (
     email: string, 
     password: string, 
-    fullName: string, 
-    role: AppRole
+    fullName: string
   ): Promise<{ success: boolean; error?: string }> => {
     try {
       const { data, error } = await supabase.auth.signUp({
@@ -144,18 +143,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { success: false, error: error.message };
       }
 
-      if (data.user) {
-        const { error: roleError } = await supabase
-          .from('user_roles')
-          .insert({
-            user_id: data.user.id,
-            role: role,
-          });
-
-        if (roleError) {
-          console.error('Error setting user role:', roleError);
-        }
-      }
+      // Note: No role is assigned during signup
+      // A receptionist must manually assign the role later
 
       return { success: true };
     } catch (error: any) {
