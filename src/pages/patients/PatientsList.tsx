@@ -60,10 +60,10 @@ export default function PatientsList() {
   const markAttended = useMarkAttended();
   const updatePatient = useUpdatePatient();
 
-  // Filter only today's patients and sort by creation time
+  // Filter only today's patients who are NOT attended (attended patients move to All Patients)
   const today = new Date().toISOString().split('T')[0];
   const todayPatients = (patients || [])
-    .filter((patient: any) => patient.admission_date === today)
+    .filter((patient: any) => patient.admission_date === today && patient.status !== 'attended')
     .sort((a: any, b: any) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
 
   const filteredPatients = todayPatients.filter((patient: any) => {
