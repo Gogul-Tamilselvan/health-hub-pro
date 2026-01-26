@@ -12,9 +12,11 @@ import {
   Edit,
   Calendar,
   Loader2,
-  ArrowLeft
+  ArrowLeft,
+  Download
 } from 'lucide-react';
 import { usePatients } from '@/hooks/usePatients';
+import { downloadPatientCard } from '@/lib/patientCard';
 import { cn } from '@/lib/utils';
 import { Link } from 'react-router-dom';
 import {
@@ -186,6 +188,13 @@ export default function AllPatients() {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
+                            <DropdownMenuItem 
+                              className="gap-2"
+                              onClick={() => downloadPatientCard(patient)}
+                            >
+                              <Download className="w-4 h-4" />
+                              Download Card
+                            </DropdownMenuItem>
                             <DropdownMenuItem className="gap-2">
                               <Eye className="w-4 h-4" />
                               View Details
