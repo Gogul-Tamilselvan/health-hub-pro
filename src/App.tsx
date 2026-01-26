@@ -11,6 +11,7 @@ import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import PatientsList from "./pages/patients/PatientsList";
 import NewPatient from "./pages/patients/NewPatient";
+import AllPatients from "./pages/patients/AllPatients";
 import DoctorPatients from "./pages/doctor/DoctorPatients";
 import MedicinesList from "./pages/medicines/MedicinesList";
 import EarningsPage from "./pages/earnings/EarningsPage";
@@ -32,6 +33,7 @@ const App = () => (
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/patients" element={<PatientsList />} />
             <Route path="/patients/new" element={<NewPatient />} />
+            <Route path="/patients/all" element={<AllPatients />} />
             <Route path="/doctor/patients" element={<DoctorPatients />} />
             <Route path="/medicines" element={<MedicinesList />} />
             <Route path="/earnings" element={<EarningsPage />} />
