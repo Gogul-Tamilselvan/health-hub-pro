@@ -19,6 +19,10 @@ export function downloadPatientCard(patient: PatientCardData) {
       <title>Patient Appointment Card - ${patient.patient_id}</title>
       <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
+        @page { 
+          size: 105mm 148mm; 
+          margin: 0; 
+        }
         body { 
           font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
           background: #f0f4f3;
@@ -106,7 +110,7 @@ export function downloadPatientCard(patient: PatientCardData) {
     <body>
       <div class="card">
         <div class="header">
-          <h1>MediCare Hospital</h1>
+          <h1>Enathi Siddha Farm</h1>
           <p>Patient Appointment Card</p>
           <div class="token-number">${patient.token_number || '-'}</div>
           <div class="patient-id">${patient.patient_id}</div>
@@ -171,14 +175,14 @@ export function printTokenTicket(patient: PatientCardData) {
       <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         @page { 
-          size: 80mm 120mm; 
+          size: 105mm 148mm; 
           margin: 0; 
         }
         body { 
           font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
           background: white;
-          width: 80mm;
-          min-height: 120mm;
+          width: 105mm;
+          min-height: 148mm;
           margin: 0 auto;
           padding: 8mm;
           display: flex;
@@ -239,7 +243,7 @@ export function printTokenTicket(patient: PatientCardData) {
     </head>
     <body>
       <div class="ticket">
-        <div class="hospital-name">MediCare Hospital</div>
+        <div class="hospital-name">Enathi Siddha Farm</div>
         <div class="ticket-label">Token Number</div>
         <div class="token-number">${patient.token_number || '-'}</div>
         <div class="patient-name">${patient.full_name}</div>
