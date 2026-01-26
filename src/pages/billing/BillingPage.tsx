@@ -175,6 +175,18 @@ export default function BillingPage() {
 
       if (itemsError) throw itemsError;
 
+      // Decrease inventory for each medicine
+      for (const item of billItems) {
+        const medicine = medicines?.find((m: any) => m.id === item.medicine_id);
+        if (medicine) {
+          const newQuantity = Math.max(0, medicine.quantity - item.quantity);
+          await supabase
+            .from('medicines')
+            .update({ quantity: newQuantity })
+            .eq('id', item.medicine_id);
+        }
+      }
+
       // Record in earnings
       const { error: earningsError } = await supabase
         .from('earnings')
