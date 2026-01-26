@@ -13,7 +13,10 @@ import {
   AlertTriangle,
   Pill,
   Package,
-  Loader2
+  Loader2,
+  Upload,
+  Copy,
+  Check
 } from 'lucide-react';
 import { useMedicines, useCreateMedicine, useDeleteMedicine, useMedicineCategories } from '@/hooks/useMedicines';
 import { cn } from '@/lib/utils';
@@ -41,9 +44,29 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
 import { UpdateStockDialog } from '@/components/inventory/UpdateStockDialog';
 import { InventoryPrintView } from '@/components/inventory/InventoryPrintView';
+
+const SAMPLE_JSON = `[
+  {
+    "name": "Paracetamol 500mg",
+    "category": "Analgesics",
+    "quantity": 500,
+    "price_per_unit": 2.5,
+    "expiry_date": "2026-12-31",
+    "low_stock_threshold": 100
+  },
+  {
+    "name": "Amoxicillin 250mg",
+    "category": "Antibiotics",
+    "quantity": 200,
+    "price_per_unit": 8.0,
+    "expiry_date": "2025-06-30",
+    "low_stock_threshold": 50
+  }
+]`;
 
 export default function MedicinesList() {
   const { user } = useAuth();
@@ -52,6 +75,10 @@ export default function MedicinesList() {
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [showAddDialog, setShowAddDialog] = useState(false);
+  const [showImportDialog, setShowImportDialog] = useState(false);
+  const [importJson, setImportJson] = useState('');
+  const [isImporting, setIsImporting] = useState(false);
+  const [copiedFormat, setCopiedFormat] = useState(false);
   const [stockDialogMedicine, setStockDialogMedicine] = useState<Medicine | null>(null);
   const printRef = useRef<HTMLDivElement>(null);
   const [newMedicine, setNewMedicine] = useState({
@@ -129,6 +156,75 @@ export default function MedicinesList() {
     }
   };
 
+  const handleCopyFormat = async () => {
+    try {
+      await navigator.clipboard.writeText(SAMPLE_JSON);
+      setCopiedFormat(true);
+      toast.success('JSON format copied to clipboard!');
+      setTimeout(() => setCopiedFormat(false), 2000);
+    } catch (error) {
+      toast.error('Failed to copy to clipboard');
+    }
+  };
+
+  const handleImportMedicines = async () => {
+    if (!importJson.trim()) {
+      toast.error('Please paste JSON data');
+      return;
+    }
+
+    try {
+      const medicines = JSON.parse(importJson);
+      
+      if (!Array.isArray(medicines)) {
+        toast.error('JSON must be an array of medicines');
+        return;
+      }
+
+      // Validate each medicine
+      for (const med of medicines) {
+        if (!med.name || !med.category || !med.quantity || !med.price_per_unit || !med.expiry_date) {
+          toast.error('Each medicine must have: name, category, quantity, price_per_unit, expiry_date');
+          return;
+        }
+      }
+
+      setIsImporting(true);
+      let successCount = 0;
+      let errorCount = 0;
+
+      for (const med of medicines) {
+        try {
+          await createMedicine.mutateAsync({
+            name: med.name,
+            category: med.category,
+            quantity: parseInt(med.quantity),
+            price_per_unit: parseFloat(med.price_per_unit),
+            expiry_date: med.expiry_date,
+            low_stock_threshold: parseInt(med.low_stock_threshold || '50'),
+          });
+          successCount++;
+        } catch (error) {
+          errorCount++;
+        }
+      }
+
+      if (successCount > 0) {
+        toast.success(`Successfully imported ${successCount} medicine(s)${errorCount > 0 ? `, ${errorCount} failed` : ''}`);
+      }
+      if (errorCount > 0 && successCount === 0) {
+        toast.error(`Failed to import medicines`);
+      }
+
+      setShowImportDialog(false);
+      setImportJson('');
+    } catch (error: any) {
+      toast.error('Invalid JSON format: ' + error.message);
+    } finally {
+      setIsImporting(false);
+    }
+  };
+
   return (
     <MainLayout requiredRoles={['doctor', 'receptionist']}>
       <PageHeader 
@@ -140,13 +236,91 @@ export default function MedicinesList() {
           Print
         </Button>
         {isReceptionist && (
-          <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
-            <DialogTrigger asChild>
-              <Button className="gap-2 btn-medical">
-                <Plus className="w-4 h-4" />
-                Add Medicine
-              </Button>
-            </DialogTrigger>
+          <>
+            <Dialog open={showImportDialog} onOpenChange={setShowImportDialog}>
+              <DialogTrigger asChild>
+                <Button variant="outline" className="gap-2">
+                  <Upload className="w-4 h-4" />
+                  Import JSON
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-lg">
+                <DialogHeader>
+                  <DialogTitle>Import Medicines (JSON)</DialogTitle>
+                  <DialogDescription>
+                    Paste JSON array to bulk import medicines
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4">
+                  {/* Sample Format Section */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <Label className="text-sm font-medium">JSON Format (Copy this template)</Label>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={handleCopyFormat}
+                        className="gap-2 h-8"
+                      >
+                        {copiedFormat ? (
+                          <>
+                            <Check className="w-3 h-3 text-success" />
+                            Copied!
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3 h-3" />
+                            Copy Format
+                          </>
+                        )}
+                      </Button>
+                    </div>
+                    <pre className="p-3 bg-muted rounded-lg text-xs overflow-x-auto max-h-40">
+                      {SAMPLE_JSON}
+                    </pre>
+                  </div>
+
+                  {/* Import Input */}
+                  <div className="space-y-2">
+                    <Label htmlFor="importJson">Paste your JSON data</Label>
+                    <Textarea
+                      id="importJson"
+                      value={importJson}
+                      onChange={(e) => setImportJson(e.target.value)}
+                      placeholder="Paste your JSON array here..."
+                      className="min-h-[150px] font-mono text-sm"
+                    />
+                  </div>
+
+                  <div className="flex justify-end gap-3 pt-2">
+                    <Button type="button" variant="outline" onClick={() => setShowImportDialog(false)}>
+                      Cancel
+                    </Button>
+                    <Button 
+                      onClick={handleImportMedicines} 
+                      className="btn-medical" 
+                      disabled={isImporting || !importJson.trim()}
+                    >
+                      {isImporting ? (
+                        <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                      ) : (
+                        <Upload className="w-4 h-4 mr-2" />
+                      )}
+                      Import Medicines
+                    </Button>
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
+
+            <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
+              <DialogTrigger asChild>
+                <Button className="gap-2 btn-medical">
+                  <Plus className="w-4 h-4" />
+                  Add Medicine
+                </Button>
+              </DialogTrigger>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
               <DialogTitle>Add New Medicine</DialogTitle>
@@ -235,7 +409,8 @@ export default function MedicinesList() {
               </div>
             </form>
           </DialogContent>
-        </Dialog>
+          </Dialog>
+          </>
         )}
       </PageHeader>
 
