@@ -47,28 +47,28 @@ export function StatCard({
       className
     )}>
       <div className="flex items-start justify-between relative z-10">
-        <div className="space-y-2">
-          <p className="text-sm font-medium text-muted-foreground">{title}</p>
-          <p className="text-3xl font-bold text-foreground">{value}</p>
+        <div className="space-y-1 sm:space-y-2 flex-1 min-w-0">
+          <p className="text-xs sm:text-sm font-medium text-muted-foreground truncate">{title}</p>
+          <p className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground truncate">{value}</p>
           {subtitle && (
-            <p className="text-sm text-muted-foreground">{subtitle}</p>
+            <p className="text-xs sm:text-sm text-muted-foreground truncate">{subtitle}</p>
           )}
           {trend && (
             <div className={cn(
-              "inline-flex items-center gap-1 text-sm font-medium",
+              "inline-flex items-center gap-1 text-xs sm:text-sm font-medium",
               trend.isPositive ? "text-success" : "text-destructive"
             )}>
               <span>{trend.isPositive ? '↑' : '↓'}</span>
               <span>{Math.abs(trend.value)}%</span>
-              <span className="text-muted-foreground font-normal">vs last month</span>
+              <span className="text-muted-foreground font-normal hidden sm:inline">vs last month</span>
             </div>
           )}
         </div>
         <div className={cn(
-          "w-12 h-12 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110",
+          "w-10 h-10 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl flex items-center justify-center transition-transform group-hover:scale-110 flex-shrink-0 ml-2",
           iconStyles[variant]
         )}>
-          <Icon className="w-6 h-6" />
+          <Icon className="w-5 h-5 sm:w-6 sm:h-6" />
         </div>
       </div>
     </div>

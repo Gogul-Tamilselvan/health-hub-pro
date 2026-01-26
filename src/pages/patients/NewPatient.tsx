@@ -76,21 +76,21 @@ export default function NewPatient() {
       </PageHeader>
 
       <div className="max-w-2xl">
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="card-medical p-6">
-            <div className="flex items-center gap-4 mb-6">
-              <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
-                <UserPlus className="w-6 h-6 text-primary" />
+        <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
+          <div className="card-medical p-4 sm:p-6">
+            <div className="flex items-center gap-3 sm:gap-4 mb-4 sm:mb-6">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-primary/10 flex items-center justify-center">
+                <UserPlus className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">New Patient Registration</p>
-                <p className="text-lg font-semibold text-foreground">Patient ID will be auto-generated</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">New Patient Registration</p>
+                <p className="text-base sm:text-lg font-semibold text-foreground">Patient ID will be auto-generated</p>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
               {/* Full Name */}
-              <div className="md:col-span-2 space-y-2">
+              <div className="sm:col-span-2 space-y-2">
                 <Label htmlFor="full_name">Full Name *</Label>
                 <Input
                   id="full_name"
@@ -131,7 +131,7 @@ export default function NewPatient() {
               </div>
 
               {/* Phone */}
-              <div className="md:col-span-2 space-y-2">
+              <div className="sm:col-span-2 space-y-2">
                 <Label htmlFor="phone">Phone Number</Label>
                 <Input
                   id="phone"
@@ -143,7 +143,7 @@ export default function NewPatient() {
               </div>
 
               {/* Health Problem */}
-              <div className="md:col-span-2 space-y-2">
+              <div className="sm:col-span-2 space-y-2">
                 <Label htmlFor="health_problem">Health Problem / Reason for Visit</Label>
                 <Textarea
                   id="health_problem"
@@ -184,7 +184,7 @@ export default function NewPatient() {
           </div>
 
           {/* Submit */}
-          <div className="flex items-center justify-end gap-4">
+          <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3 sm:gap-4">
             <Button type="button" variant="outline" onClick={() => navigate('/patients')}>
               Cancel
             </Button>

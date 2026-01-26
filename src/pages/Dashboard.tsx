@@ -52,19 +52,19 @@ export default function Dashboard() {
         title={`${getGreeting()}, ${user?.name?.split(' ')[0] || 'User'}`}
         description="Here's what's happening at your hospital today"
       >
-        <div className="flex items-center gap-2 text-sm text-muted-foreground bg-muted px-4 py-2 rounded-lg">
-          <Calendar className="w-4 h-4" />
+        <div className="flex items-center gap-2 text-xs sm:text-sm text-muted-foreground bg-muted px-3 py-2 rounded-lg">
+          <Calendar className="w-4 h-4 hidden sm:block" />
           {new Date().toLocaleDateString('en-IN', { 
-            weekday: 'long', 
+            weekday: 'short', 
             year: 'numeric', 
-            month: 'long', 
+            month: 'short', 
             day: 'numeric' 
           })}
         </div>
       </PageHeader>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6 mb-6 md:mb-8">
         <StatCard
           title="Today's Admissions"
           value={stats?.todayAdmissions || 0}
@@ -96,62 +96,62 @@ export default function Dashboard() {
       </div>
 
       {/* Payment Summary */}
-      <div className="card-medical p-6 mb-8">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-            <CreditCard className="w-5 h-5 text-primary" />
+      <div className="card-medical p-4 sm:p-6 mb-6 md:mb-8">
+        <div className="flex items-center gap-3 mb-4 sm:mb-6">
+          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+            <CreditCard className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-semibold text-foreground">Today's Payment Summary</h3>
-            <p className="text-sm text-muted-foreground">Consultation fee collection status</p>
+            <h3 className="text-base sm:text-lg font-semibold text-foreground">Today's Payment Summary</h3>
+            <p className="text-xs sm:text-sm text-muted-foreground hidden sm:block">Consultation fee collection status</p>
           </div>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="p-4 rounded-lg bg-success/10 border border-success/20">
-            <div className="flex items-center gap-2 mb-2">
-              <CheckCircle className="w-4 h-4 text-success" />
-              <span className="text-sm font-medium text-success">Paid</span>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div className="p-3 sm:p-4 rounded-lg bg-success/10 border border-success/20">
+            <div className="flex items-center gap-2 mb-1 sm:mb-2">
+              <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4 text-success" />
+              <span className="text-xs sm:text-sm font-medium text-success">Paid</span>
             </div>
-            <p className="text-2xl font-bold text-foreground">{stats?.todayPaidPatients || 0}</p>
-            <p className="text-sm text-muted-foreground">patients</p>
+            <p className="text-lg sm:text-2xl font-bold text-foreground">{stats?.todayPaidPatients || 0}</p>
+            <p className="text-xs sm:text-sm text-muted-foreground">patients</p>
           </div>
-          <div className="p-4 rounded-lg bg-warning/10 border border-warning/20">
-            <div className="flex items-center gap-2 mb-2">
-              <Clock className="w-4 h-4 text-warning" />
-              <span className="text-sm font-medium text-warning">Unpaid</span>
+          <div className="p-3 sm:p-4 rounded-lg bg-warning/10 border border-warning/20">
+            <div className="flex items-center gap-2 mb-1 sm:mb-2">
+              <Clock className="w-3 h-3 sm:w-4 sm:h-4 text-warning" />
+              <span className="text-xs sm:text-sm font-medium text-warning">Unpaid</span>
             </div>
-            <p className="text-2xl font-bold text-foreground">{stats?.todayUnpaidPatients || 0}</p>
-            <p className="text-sm text-muted-foreground">patients</p>
+            <p className="text-lg sm:text-2xl font-bold text-foreground">{stats?.todayUnpaidPatients || 0}</p>
+            <p className="text-xs sm:text-sm text-muted-foreground">patients</p>
           </div>
-          <div className="p-4 rounded-lg bg-success/10 border border-success/20">
-            <div className="flex items-center gap-2 mb-2">
-              <IndianRupee className="w-4 h-4 text-success" />
-              <span className="text-sm font-medium text-success">Collected</span>
+          <div className="p-3 sm:p-4 rounded-lg bg-success/10 border border-success/20">
+            <div className="flex items-center gap-2 mb-1 sm:mb-2">
+              <IndianRupee className="w-3 h-3 sm:w-4 sm:h-4 text-success" />
+              <span className="text-xs sm:text-sm font-medium text-success">Collected</span>
             </div>
-            <p className="text-2xl font-bold text-foreground">{formatCurrency(stats?.todayCollectedAmount || 0)}</p>
-            <p className="text-sm text-muted-foreground">today</p>
+            <p className="text-lg sm:text-2xl font-bold text-foreground">{formatCurrency(stats?.todayCollectedAmount || 0)}</p>
+            <p className="text-xs sm:text-sm text-muted-foreground">today</p>
           </div>
-          <div className="p-4 rounded-lg bg-warning/10 border border-warning/20">
-            <div className="flex items-center gap-2 mb-2">
-              <IndianRupee className="w-4 h-4 text-warning" />
-              <span className="text-sm font-medium text-warning">Pending</span>
+          <div className="p-3 sm:p-4 rounded-lg bg-warning/10 border border-warning/20">
+            <div className="flex items-center gap-2 mb-1 sm:mb-2">
+              <IndianRupee className="w-3 h-3 sm:w-4 sm:h-4 text-warning" />
+              <span className="text-xs sm:text-sm font-medium text-warning">Pending</span>
             </div>
-            <p className="text-2xl font-bold text-foreground">{formatCurrency(stats?.todayPendingAmount || 0)}</p>
-            <p className="text-sm text-muted-foreground">to collect</p>
+            <p className="text-lg sm:text-2xl font-bold text-foreground">{formatCurrency(stats?.todayPendingAmount || 0)}</p>
+            <p className="text-xs sm:text-sm text-muted-foreground">to collect</p>
           </div>
         </div>
       </div>
 
       {/* Main Content */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
         {/* Recent Patients */}
-        <div className="card-medical p-6">
-          <div className="flex items-center justify-between mb-6">
+        <div className="card-medical p-4 sm:p-6">
+          <div className="flex items-center justify-between mb-4 sm:mb-6">
             <div>
-              <h3 className="text-lg font-semibold text-foreground">Recent Patients</h3>
-              <p className="text-sm text-muted-foreground">Latest admissions</p>
+              <h3 className="text-base sm:text-lg font-semibold text-foreground">Recent Patients</h3>
+              <p className="text-xs sm:text-sm text-muted-foreground hidden sm:block">Latest admissions</p>
             </div>
-            <Link to="/patients" className="text-sm text-primary hover:underline">View all</Link>
+            <Link to="/patients" className="text-xs sm:text-sm text-primary hover:underline">View all</Link>
           </div>
           {patientsLoading ? (
             <div className="text-center py-8 text-muted-foreground">Loading...</div>
