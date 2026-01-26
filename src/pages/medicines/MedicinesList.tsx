@@ -68,11 +68,21 @@ export default function MedicinesList() {
   const createMedicine = useCreateMedicine();
   const deleteMedicine = useDeleteMedicine();
 
-  const filteredMedicines = (medicines || []).filter(medicine => {
-    const matchesSearch = medicine.name.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesCategory = categoryFilter === 'all' || medicine.category === categoryFilter;
-    return matchesSearch && matchesCategory;
-  });
+  const filteredMedicines = (medicines || [])
+    .filter(medicine => {
+      const matchesSearch = medicine.name.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchesCategory = categoryFilter === 'all' || medicine.category === categoryFilter;
+      return matchesSearch && matchesCategory;
+    })
+    .sort((a, b) => {
+      // Low stock items first
+      const aIsLowStock = a.quantity <= a.low_stock_threshold;
+      const bIsLowStock = b.quantity <= b.low_stock_threshold;
+      if (aIsLowStock && !bIsLowStock) return -1;
+      if (!aIsLowStock && bIsLowStock) return 1;
+      // Then sort by name
+      return a.name.localeCompare(b.name);
+    });
 
   const lowStockCount = (medicines || []).filter(m => m.quantity <= m.low_stock_threshold).length;
 
