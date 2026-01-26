@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { queryKeys, staleTimeConfig } from '@/lib/queryConfig';
 
 export interface DashboardStats {
   todayAdmissions: number;
@@ -14,7 +15,8 @@ export interface DashboardStats {
 
 export function useDashboardStats() {
   return useQuery({
-    queryKey: ['dashboard-stats'],
+    queryKey: queryKeys.dashboard.stats,
+    staleTime: staleTimeConfig.dashboardStats,
     queryFn: async (): Promise<DashboardStats> => {
       const today = new Date().toISOString().split('T')[0];
       const thisMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1)

@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { Patient, PatientStatus, Gender } from '@/types/database';
+import { queryKeys, staleTimeConfig } from '@/lib/queryConfig';
 
 export interface PatientWithDoctor extends Patient {
   assignedDoctorName: string;
@@ -8,7 +9,7 @@ export interface PatientWithDoctor extends Patient {
 
 export function usePatients() {
   return useQuery({
-    queryKey: ['patients'],
+    queryKey: queryKeys.patients.all,
     queryFn: async () => {
       const { data, error } = await supabase
         .from('patients')
@@ -45,12 +46,13 @@ export function usePatients() {
           : 'Unknown',
       })) || [];
     },
+    staleTime: staleTimeConfig.patients,
   });
 }
 
 export function useDoctorPatients(doctorUserId: string) {
   return useQuery({
-    queryKey: ['doctor-patients', doctorUserId],
+    queryKey: queryKeys.patients.doctorPatients(doctorUserId),
     queryFn: async () => {
       const { data: doctor } = await supabase
         .from('doctors')
@@ -71,6 +73,7 @@ export function useDoctorPatients(doctorUserId: string) {
       return data || [];
     },
     enabled: !!doctorUserId,
+    staleTime: staleTimeConfig.patients,
   });
 }
 

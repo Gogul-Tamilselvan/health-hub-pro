@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { queryKeys, staleTimeConfig } from '@/lib/queryConfig';
 
 export interface PrescriptionWithDetails {
   id: string;
@@ -32,7 +33,8 @@ export interface PrescriptionWithDetails {
 
 export function usePrescriptions() {
   return useQuery({
-    queryKey: ['prescriptions'],
+    queryKey: queryKeys.prescriptions.all,
+    staleTime: staleTimeConfig.patients, // Same update frequency as patients
     queryFn: async () => {
       const { data, error } = await supabase
         .from('prescriptions')

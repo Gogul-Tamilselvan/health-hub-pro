@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { Earning, EarningType } from '@/types/database';
+import { queryKeys, staleTimeConfig } from '@/lib/queryConfig';
 
 export interface EarningWithPatient extends Earning {
   patients: {
@@ -11,7 +12,7 @@ export interface EarningWithPatient extends Earning {
 
 export function useEarnings(startDate?: string, endDate?: string) {
   return useQuery({
-    queryKey: ['earnings', startDate, endDate],
+    queryKey: queryKeys.earnings.withDateRange(startDate, endDate),
     queryFn: async () => {
       let query = supabase
         .from('earnings')
@@ -36,12 +37,13 @@ export function useEarnings(startDate?: string, endDate?: string) {
       if (error) throw error;
       return data as EarningWithPatient[];
     },
+    staleTime: staleTimeConfig.earnings,
   });
 }
 
 export function useEarningsStats() {
   return useQuery({
-    queryKey: ['earnings-stats'],
+    queryKey: queryKeys.earnings.stats,
     queryFn: async () => {
       const { data, error } = await supabase
         .from('earnings')
@@ -70,6 +72,7 @@ export function useEarningsStats() {
         byType,
       };
     },
+    staleTime: staleTimeConfig.earnings,
   });
 }
 

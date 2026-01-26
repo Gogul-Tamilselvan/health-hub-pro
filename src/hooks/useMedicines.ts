@@ -1,10 +1,11 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { Medicine } from '@/types/database';
+import { queryKeys, staleTimeConfig } from '@/lib/queryConfig';
 
 export function useMedicines() {
   return useQuery({
-    queryKey: ['medicines'],
+    queryKey: queryKeys.medicines.all,
     queryFn: async () => {
       const { data, error } = await supabase
         .from('medicines')
@@ -14,12 +15,13 @@ export function useMedicines() {
       if (error) throw error;
       return (data || []) as Medicine[];
     },
+    staleTime: staleTimeConfig.medicines,
   });
 }
 
 export function useLowStockMedicines() {
   return useQuery({
-    queryKey: ['low-stock-medicines'],
+    queryKey: queryKeys.medicines.lowStock,
     queryFn: async () => {
       const { data, error } = await supabase
         .from('medicines')
@@ -29,6 +31,7 @@ export function useLowStockMedicines() {
       
       return ((data || []) as Medicine[]).filter(m => m.quantity <= m.low_stock_threshold);
     },
+    staleTime: staleTimeConfig.medicines,
   });
 }
 
@@ -96,7 +99,7 @@ export function useDeleteMedicine() {
 
 export function useMedicineCategories() {
   return useQuery({
-    queryKey: ['medicine-categories'],
+    queryKey: queryKeys.medicines.categories,
     queryFn: async () => {
       const { data, error } = await supabase
         .from('medicines')
@@ -107,5 +110,6 @@ export function useMedicineCategories() {
       const categories = [...new Set((data || []).map((m: any) => m.category))];
       return categories.sort() as string[];
     },
+    staleTime: staleTimeConfig.categories,
   });
 }
