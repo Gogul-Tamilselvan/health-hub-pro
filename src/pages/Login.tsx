@@ -4,44 +4,53 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Activity, Lock, Mail, AlertCircle, Eye, EyeOff } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Activity, Lock, Mail, AlertCircle, Eye, EyeOff, UserPlus } from 'lucide-react';
+import type { AppRole } from '@/types/database';
 
 export default function Login() {
+  const [isSignUp, setIsSignUp] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [role, setRole] = useState<AppRole>('receptionist');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const { login } = useAuth();
+  const { login, signup } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setSuccess('');
     setIsLoading(true);
 
-    const result = await login(email, password);
-    
-    if (result.success) {
-      navigate('/dashboard');
+    if (isSignUp) {
+      const result = await signup(email, password, fullName, role);
+      if (result.success) {
+        setSuccess('Account created! Please check your email to verify your account.');
+        setIsSignUp(false);
+      } else {
+        setError(result.error || 'Signup failed');
+      }
     } else {
-      setError(result.error || 'Login failed');
+      const result = await login(email, password);
+      if (result.success) {
+        navigate('/dashboard');
+      } else {
+        setError(result.error || 'Login failed');
+      }
     }
     
     setIsLoading(false);
-  };
-
-  const demoCredentials = [
-    { role: 'Admin', email: 'admin@hospital.com', password: 'admin123' },
-    { role: 'Doctor', email: 'doctor@hospital.com', password: 'doctor123' },
-    { role: 'Receptionist', email: 'reception@hospital.com', password: 'reception123' },
-  ];
-
-  const fillDemoCredentials = (email: string, password: string) => {
-    setEmail(email);
-    setPassword(password);
-    setError('');
   };
 
   return (
@@ -107,16 +116,58 @@ export default function Login() {
           </div>
 
           <div className="mb-8">
-            <h2 className="text-2xl lg:text-3xl font-bold text-foreground">Welcome back</h2>
-            <p className="text-muted-foreground mt-2">Sign in to access your dashboard</p>
+            <h2 className="text-2xl lg:text-3xl font-bold text-foreground">
+              {isSignUp ? 'Create Account' : 'Welcome back'}
+            </h2>
+            <p className="text-muted-foreground mt-2">
+              {isSignUp ? 'Sign up to get started' : 'Sign in to access your dashboard'}
+            </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-5">
             {error && (
               <div className="flex items-center gap-3 p-4 rounded-lg bg-destructive/10 text-destructive border border-destructive/20 animate-fade-in">
                 <AlertCircle className="w-5 h-5 flex-shrink-0" />
                 <p className="text-sm">{error}</p>
               </div>
+            )}
+
+            {success && (
+              <div className="flex items-center gap-3 p-4 rounded-lg bg-success/10 text-success border border-success/20 animate-fade-in">
+                <AlertCircle className="w-5 h-5 flex-shrink-0" />
+                <p className="text-sm">{success}</p>
+              </div>
+            )}
+
+            {isSignUp && (
+              <>
+                <div className="space-y-2">
+                  <Label htmlFor="fullName" className="text-foreground">Full Name</Label>
+                  <Input
+                    id="fullName"
+                    type="text"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="Enter your full name"
+                    className="h-12 input-medical"
+                    required
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="role" className="text-foreground">Role</Label>
+                  <Select value={role} onValueChange={(v: AppRole) => setRole(v)}>
+                    <SelectTrigger className="h-12">
+                      <SelectValue placeholder="Select your role" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="admin">Administrator</SelectItem>
+                      <SelectItem value="doctor">Doctor</SelectItem>
+                      <SelectItem value="receptionist">Receptionist</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </>
             )}
 
             <div className="space-y-2">
@@ -147,6 +198,7 @@ export default function Login() {
                   placeholder="Enter your password"
                   className="pl-10 pr-10 h-12 input-medical"
                   required
+                  minLength={6}
                 />
                 <button
                   type="button"
@@ -166,37 +218,33 @@ export default function Login() {
               {isLoading ? (
                 <span className="flex items-center gap-2">
                   <span className="w-5 h-5 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
-                  Signing in...
+                  {isSignUp ? 'Creating account...' : 'Signing in...'}
                 </span>
               ) : (
-                'Sign In'
+                <>
+                  {isSignUp ? <UserPlus className="w-5 h-5 mr-2" /> : null}
+                  {isSignUp ? 'Create Account' : 'Sign In'}
+                </>
               )}
             </Button>
           </form>
 
-          {/* Demo Credentials */}
-          <div className="mt-8 pt-8 border-t border-border">
-            <p className="text-sm text-muted-foreground mb-4">Demo Credentials (click to fill)</p>
-            <div className="space-y-2">
-              {demoCredentials.map((cred) => (
-                <button
-                  key={cred.role}
-                  onClick={() => fillDemoCredentials(cred.email, cred.password)}
-                  className={cn(
-                    "w-full flex items-center justify-between p-3 rounded-lg border border-border",
-                    "hover:border-primary/50 hover:bg-primary/5 transition-all text-left group"
-                  )}
-                >
-                  <div>
-                    <p className="font-medium text-foreground group-hover:text-primary transition-colors">{cred.role}</p>
-                    <p className="text-sm text-muted-foreground">{cred.email}</p>
-                  </div>
-                  <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded">
-                    {cred.password}
-                  </span>
-                </button>
-              ))}
-            </div>
+          {/* Toggle Sign Up / Sign In */}
+          <div className="mt-6 text-center">
+            <p className="text-muted-foreground">
+              {isSignUp ? 'Already have an account?' : "Don't have an account?"}{' '}
+              <button
+                type="button"
+                onClick={() => {
+                  setIsSignUp(!isSignUp);
+                  setError('');
+                  setSuccess('');
+                }}
+                className="text-primary hover:underline font-medium"
+              >
+                {isSignUp ? 'Sign in' : 'Sign up'}
+              </button>
+            </p>
           </div>
         </div>
       </div>

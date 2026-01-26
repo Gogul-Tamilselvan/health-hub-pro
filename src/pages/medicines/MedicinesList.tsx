@@ -12,9 +12,10 @@ import {
   Trash2,
   AlertTriangle,
   Pill,
-  Package
+  Package,
+  Loader2
 } from 'lucide-react';
-import { mockMedicines } from '@/data/mockData';
+import { useMedicines, useCreateMedicine, useDeleteMedicine, useMedicineCategories } from '@/hooks/useMedicines';
 import { cn } from '@/lib/utils';
 import {
   DropdownMenu,
@@ -38,24 +39,75 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
+import { toast } from 'sonner';
 
 export default function MedicinesList() {
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [showAddDialog, setShowAddDialog] = useState(false);
+  const [newMedicine, setNewMedicine] = useState({
+    name: '',
+    category: '',
+    quantity: '',
+    price_per_unit: '',
+    expiry_date: '',
+    low_stock_threshold: '50',
+  });
 
-  const categories = [...new Set(mockMedicines.map(m => m.category))];
+  const { data: medicines, isLoading } = useMedicines();
+  const { data: categories } = useMedicineCategories();
+  const createMedicine = useCreateMedicine();
+  const deleteMedicine = useDeleteMedicine();
 
-  const filteredMedicines = mockMedicines.filter(medicine => {
+  const filteredMedicines = (medicines || []).filter(medicine => {
     const matchesSearch = medicine.name.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory = categoryFilter === 'all' || medicine.category === categoryFilter;
     return matchesSearch && matchesCategory;
   });
 
-  const lowStockCount = mockMedicines.filter(m => m.quantity <= m.lowStockThreshold).length;
+  const lowStockCount = (medicines || []).filter(m => m.quantity <= m.low_stock_threshold).length;
 
   const handlePrint = () => {
     window.print();
+  };
+
+  const handleAddMedicine = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    try {
+      await createMedicine.mutateAsync({
+        name: newMedicine.name,
+        category: newMedicine.category,
+        quantity: parseInt(newMedicine.quantity),
+        price_per_unit: parseFloat(newMedicine.price_per_unit),
+        expiry_date: newMedicine.expiry_date,
+        low_stock_threshold: parseInt(newMedicine.low_stock_threshold),
+      });
+      
+      toast.success('Medicine added successfully!');
+      setShowAddDialog(false);
+      setNewMedicine({
+        name: '',
+        category: '',
+        quantity: '',
+        price_per_unit: '',
+        expiry_date: '',
+        low_stock_threshold: '50',
+      });
+    } catch (error: any) {
+      toast.error('Failed to add medicine: ' + error.message);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    if (confirm('Are you sure you want to delete this medicine?')) {
+      try {
+        await deleteMedicine.mutateAsync(id);
+        toast.success('Medicine deleted successfully!');
+      } catch (error: any) {
+        toast.error('Failed to delete: ' + error.message);
+      }
+    }
   };
 
   return (
@@ -82,49 +134,82 @@ export default function MedicinesList() {
                 Add a new medicine to the inventory
               </DialogDescription>
             </DialogHeader>
-            <form className="space-y-4">
+            <form onSubmit={handleAddMedicine} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="medicineName">Medicine Name</Label>
-                <Input id="medicineName" placeholder="Enter medicine name" />
+                <Label htmlFor="medicineName">Medicine Name *</Label>
+                <Input 
+                  id="medicineName" 
+                  value={newMedicine.name}
+                  onChange={(e) => setNewMedicine(prev => ({ ...prev, name: e.target.value }))}
+                  placeholder="Enter medicine name" 
+                  required
+                />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="category">Category</Label>
-                  <Select>
-                    <SelectTrigger id="category">
-                      <SelectValue placeholder="Select" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {categories.map(cat => (
-                        <SelectItem key={cat} value={cat}>{cat}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <Label htmlFor="category">Category *</Label>
+                  <Input 
+                    id="category" 
+                    value={newMedicine.category}
+                    onChange={(e) => setNewMedicine(prev => ({ ...prev, category: e.target.value }))}
+                    placeholder="e.g., Antibiotics" 
+                    required
+                  />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="quantity">Quantity</Label>
-                  <Input id="quantity" type="number" placeholder="0" />
+                  <Label htmlFor="quantity">Quantity *</Label>
+                  <Input 
+                    id="quantity" 
+                    type="number" 
+                    value={newMedicine.quantity}
+                    onChange={(e) => setNewMedicine(prev => ({ ...prev, quantity: e.target.value }))}
+                    placeholder="0" 
+                    required
+                  />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="price">Price per Unit ($)</Label>
-                  <Input id="price" type="number" step="0.01" placeholder="0.00" />
+                  <Label htmlFor="price">Price per Unit ($) *</Label>
+                  <Input 
+                    id="price" 
+                    type="number" 
+                    step="0.01" 
+                    value={newMedicine.price_per_unit}
+                    onChange={(e) => setNewMedicine(prev => ({ ...prev, price_per_unit: e.target.value }))}
+                    placeholder="0.00" 
+                    required
+                  />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="expiry">Expiry Date</Label>
-                  <Input id="expiry" type="date" />
+                  <Label htmlFor="expiry">Expiry Date *</Label>
+                  <Input 
+                    id="expiry" 
+                    type="date" 
+                    value={newMedicine.expiry_date}
+                    onChange={(e) => setNewMedicine(prev => ({ ...prev, expiry_date: e.target.value }))}
+                    required
+                  />
                 </div>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="threshold">Low Stock Threshold</Label>
-                <Input id="threshold" type="number" placeholder="50" />
+                <Input 
+                  id="threshold" 
+                  type="number" 
+                  value={newMedicine.low_stock_threshold}
+                  onChange={(e) => setNewMedicine(prev => ({ ...prev, low_stock_threshold: e.target.value }))}
+                  placeholder="50" 
+                />
               </div>
               <div className="flex justify-end gap-3 pt-4">
                 <Button type="button" variant="outline" onClick={() => setShowAddDialog(false)}>
                   Cancel
                 </Button>
-                <Button type="submit" className="btn-medical">
+                <Button type="submit" className="btn-medical" disabled={createMedicine.isPending}>
+                  {createMedicine.isPending ? (
+                    <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                  ) : null}
                   Add Medicine
                 </Button>
               </div>
@@ -150,7 +235,7 @@ export default function MedicinesList() {
             <Pill className="w-5 h-5 text-primary" />
           </div>
           <div>
-            <p className="text-2xl font-bold">{mockMedicines.length}</p>
+            <p className="text-2xl font-bold">{medicines?.length || 0}</p>
             <p className="text-sm text-muted-foreground">Total Medicines</p>
           </div>
         </div>
@@ -159,7 +244,7 @@ export default function MedicinesList() {
             <Package className="w-5 h-5 text-success" />
           </div>
           <div>
-            <p className="text-2xl font-bold">{categories.length}</p>
+            <p className="text-2xl font-bold">{categories?.length || 0}</p>
             <p className="text-sm text-muted-foreground">Categories</p>
           </div>
         </div>
@@ -178,7 +263,7 @@ export default function MedicinesList() {
           </div>
           <div>
             <p className="text-2xl font-bold">
-              ${mockMedicines.reduce((sum, m) => sum + (m.quantity * m.pricePerUnit), 0).toFixed(0)}
+              ${(medicines || []).reduce((sum, m) => sum + (m.quantity * Number(m.price_per_unit)), 0).toFixed(0)}
             </p>
             <p className="text-sm text-muted-foreground">Total Value</p>
           </div>
@@ -203,7 +288,7 @@ export default function MedicinesList() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Categories</SelectItem>
-              {categories.map(cat => (
+              {categories?.map(cat => (
                 <SelectItem key={cat} value={cat}>{cat}</SelectItem>
               ))}
             </SelectContent>
@@ -214,100 +299,117 @@ export default function MedicinesList() {
       {/* Medicines Table */}
       <div className="card-medical overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="table-medical">
-            <thead>
-              <tr>
-                <th>Medicine Name</th>
-                <th>Category</th>
-                <th>Quantity</th>
-                <th>Price/Unit</th>
-                <th>Total Value</th>
-                <th>Expiry Date</th>
-                <th>Status</th>
-                <th className="no-print">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredMedicines.map((medicine) => {
-                const isLowStock = medicine.quantity <= medicine.lowStockThreshold;
-                const isExpiringSoon = new Date(medicine.expiryDate) < new Date(Date.now() + 90 * 24 * 60 * 60 * 1000);
-                
-                return (
-                  <tr key={medicine.id} className={cn(isLowStock && "bg-warning/5")}>
-                    <td>
-                      <div className="flex items-center gap-3">
-                        <div className={cn(
-                          "w-8 h-8 rounded-lg flex items-center justify-center",
-                          isLowStock ? "bg-warning/10" : "bg-primary/10"
-                        )}>
-                          <Pill className={cn(
-                            "w-4 h-4",
-                            isLowStock ? "text-warning" : "text-primary"
-                          )} />
-                        </div>
-                        <span className="font-medium">{medicine.name}</span>
-                      </div>
-                    </td>
-                    <td>
-                      <span className="px-2 py-1 rounded-md bg-muted text-muted-foreground text-xs">
-                        {medicine.category}
-                      </span>
-                    </td>
-                    <td className={cn(
-                      "font-medium",
-                      isLowStock && "text-warning"
-                    )}>
-                      {medicine.quantity}
-                      {isLowStock && (
-                        <AlertTriangle className="inline w-4 h-4 ml-1" />
-                      )}
-                    </td>
-                    <td>${medicine.pricePerUnit.toFixed(2)}</td>
-                    <td className="font-medium">
-                      ${(medicine.quantity * medicine.pricePerUnit).toFixed(2)}
-                    </td>
-                    <td className={cn(isExpiringSoon && "text-destructive")}>
-                      {new Date(medicine.expiryDate).toLocaleDateString()}
-                    </td>
-                    <td>
-                      {isLowStock ? (
-                        <span className="badge-status bg-warning/10 text-warning">
-                          Low Stock
-                        </span>
-                      ) : (
-                        <span className="badge-status bg-success/10 text-success">
-                          In Stock
-                        </span>
-                      )}
-                    </td>
-                    <td className="no-print">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-8 w-8">
-                            <MoreVertical className="w-4 h-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem className="gap-2">
-                            <Edit className="w-4 h-4" />
-                            Edit
-                          </DropdownMenuItem>
-                          <DropdownMenuItem className="gap-2">
-                            <Package className="w-4 h-4" />
-                            Update Stock
-                          </DropdownMenuItem>
-                          <DropdownMenuItem className="gap-2 text-destructive">
-                            <Trash2 className="w-4 h-4" />
-                            Delete
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+          {isLoading ? (
+            <div className="flex items-center justify-center py-12">
+              <Loader2 className="w-8 h-8 animate-spin text-primary" />
+            </div>
+          ) : (
+            <table className="table-medical">
+              <thead>
+                <tr>
+                  <th>Medicine Name</th>
+                  <th>Category</th>
+                  <th>Quantity</th>
+                  <th>Price/Unit</th>
+                  <th>Total Value</th>
+                  <th>Expiry Date</th>
+                  <th>Status</th>
+                  <th className="no-print">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredMedicines.length === 0 ? (
+                  <tr>
+                    <td colSpan={8} className="text-center py-8 text-muted-foreground">
+                      No medicines found
                     </td>
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                ) : (
+                  filteredMedicines.map((medicine) => {
+                    const isLowStock = medicine.quantity <= medicine.low_stock_threshold;
+                    const isExpiringSoon = new Date(medicine.expiry_date) < new Date(Date.now() + 90 * 24 * 60 * 60 * 1000);
+                    
+                    return (
+                      <tr key={medicine.id} className={cn(isLowStock && "bg-warning/5")}>
+                        <td>
+                          <div className="flex items-center gap-3">
+                            <div className={cn(
+                              "w-8 h-8 rounded-lg flex items-center justify-center",
+                              isLowStock ? "bg-warning/10" : "bg-primary/10"
+                            )}>
+                              <Pill className={cn(
+                                "w-4 h-4",
+                                isLowStock ? "text-warning" : "text-primary"
+                              )} />
+                            </div>
+                            <span className="font-medium">{medicine.name}</span>
+                          </div>
+                        </td>
+                        <td>
+                          <span className="px-2 py-1 rounded-md bg-muted text-muted-foreground text-xs">
+                            {medicine.category}
+                          </span>
+                        </td>
+                        <td className={cn(
+                          "font-medium",
+                          isLowStock && "text-warning"
+                        )}>
+                          {medicine.quantity}
+                          {isLowStock && (
+                            <AlertTriangle className="inline w-4 h-4 ml-1" />
+                          )}
+                        </td>
+                        <td>${Number(medicine.price_per_unit).toFixed(2)}</td>
+                        <td className="font-medium">
+                          ${(medicine.quantity * Number(medicine.price_per_unit)).toFixed(2)}
+                        </td>
+                        <td className={cn(isExpiringSoon && "text-destructive")}>
+                          {new Date(medicine.expiry_date).toLocaleDateString()}
+                        </td>
+                        <td>
+                          {isLowStock ? (
+                            <span className="badge-status bg-warning/10 text-warning">
+                              Low Stock
+                            </span>
+                          ) : (
+                            <span className="badge-status bg-success/10 text-success">
+                              In Stock
+                            </span>
+                          )}
+                        </td>
+                        <td className="no-print">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="icon" className="h-8 w-8">
+                                <MoreVertical className="w-4 h-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem className="gap-2">
+                                <Edit className="w-4 h-4" />
+                                Edit
+                              </DropdownMenuItem>
+                              <DropdownMenuItem className="gap-2">
+                                <Package className="w-4 h-4" />
+                                Update Stock
+                              </DropdownMenuItem>
+                              <DropdownMenuItem 
+                                className="gap-2 text-destructive"
+                                onClick={() => handleDelete(medicine.id)}
+                              >
+                                <Trash2 className="w-4 h-4" />
+                                Delete
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          )}
         </div>
       </div>
     </MainLayout>
