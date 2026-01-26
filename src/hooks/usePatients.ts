@@ -94,11 +94,26 @@ export function useCreatePatient() {
         .single();
 
       if (error) throw error;
+
+      // If payment is received, record it as an earning
+      if (patient.is_paid && patient.consultation_fee && patient.consultation_fee > 0) {
+        await supabase
+          .from('earnings')
+          .insert({
+            type: 'consultation',
+            amount: patient.consultation_fee,
+            description: `Consultation fee for ${patient.full_name} (${patientId})`,
+            patient_id: data.id,
+          });
+      }
+
       return data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['patients'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard-stats'] });
+      queryClient.invalidateQueries({ queryKey: ['earnings'] });
+      queryClient.invalidateQueries({ queryKey: ['earnings-stats'] });
     },
   });
 }

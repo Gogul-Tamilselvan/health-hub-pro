@@ -20,6 +20,8 @@ import {
   CreditCard
 } from 'lucide-react';
 import { usePatients, useMarkAttended, useUpdatePatient } from '@/hooks/usePatients';
+import { supabase } from '@/integrations/supabase/client';
+import { useQueryClient } from '@tanstack/react-query';
 import { cn } from '@/lib/utils';
 import { Link } from 'react-router-dom';
 import {
@@ -59,6 +61,7 @@ export default function PatientsList() {
   const { data: patients, isLoading, error } = usePatients();
   const markAttended = useMarkAttended();
   const updatePatient = useUpdatePatient();
+  const queryClient = useQueryClient();
 
   // Filter only today's patients who are NOT attended (attended patients move to All Patients)
   const today = new Date().toISOString().split('T')[0];
@@ -85,9 +88,26 @@ export default function PatientsList() {
     }
   };
 
-  const handleMarkAsPaid = async (patientId: string) => {
+  const handleMarkAsPaid = async (patient: any) => {
     try {
-      await updatePatient.mutateAsync({ id: patientId, is_paid: true });
+      await updatePatient.mutateAsync({ id: patient.id, is_paid: true });
+      
+      // Record the consultation fee as an earning if there's a fee
+      if (patient.consultation_fee && patient.consultation_fee > 0) {
+        await supabase
+          .from('earnings')
+          .insert({
+            type: 'consultation',
+            amount: patient.consultation_fee,
+            description: `Consultation fee for ${patient.full_name} (${patient.patient_id})`,
+            patient_id: patient.id,
+          });
+        
+        queryClient.invalidateQueries({ queryKey: ['earnings'] });
+        queryClient.invalidateQueries({ queryKey: ['earnings-stats'] });
+        queryClient.invalidateQueries({ queryKey: ['dashboard-stats'] });
+      }
+      
       toast.success('Patient marked as paid');
     } catch (error: any) {
       toast.error('Failed to update payment status: ' + error.message);
@@ -275,7 +295,7 @@ export default function PatientsList() {
                             {!patient.is_paid && (
                               <DropdownMenuItem 
                                 className="gap-2"
-                                onClick={() => handleMarkAsPaid(patient.id)}
+                                onClick={() => handleMarkAsPaid(patient)}
                               >
                                 <CreditCard className="w-4 h-4" />
                                 Mark as Paid
