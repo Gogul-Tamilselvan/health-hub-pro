@@ -129,11 +129,10 @@ export default function Dashboard() {
                   <div className="text-right">
                     <span className={cn(
                       "badge-status",
-                      patient.status === 'admitted' && "badge-admitted",
-                      patient.status === 'discharged' && "badge-discharged",
-                      patient.status === 'critical' && "badge-critical"
+                      patient.status === 'attended' && "badge-attended",
+                      patient.status === 'not_attended' && "badge-not-attended"
                     )}>
-                      {patient.status}
+                      {patient.status === 'not_attended' ? 'Not Attended' : 'Attended'}
                     </span>
                   </div>
                 </div>

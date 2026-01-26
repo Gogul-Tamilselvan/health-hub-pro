@@ -103,9 +103,8 @@ export default function PatientsList() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Status</SelectItem>
-              <SelectItem value="admitted">Admitted</SelectItem>
-              <SelectItem value="discharged">Discharged</SelectItem>
-              <SelectItem value="critical">Critical</SelectItem>
+              <SelectItem value="attended">Attended</SelectItem>
+              <SelectItem value="not_attended">Not Attended</SelectItem>
             </SelectContent>
           </Select>
           <div className="relative">
@@ -177,11 +176,10 @@ export default function PatientsList() {
                       <td>
                         <span className={cn(
                           "badge-status capitalize",
-                          patient.status === 'admitted' && "badge-admitted",
-                          patient.status === 'discharged' && "badge-discharged",
-                          patient.status === 'critical' && "badge-critical"
+                          patient.status === 'attended' && "badge-attended",
+                          patient.status === 'not_attended' && "badge-not-attended"
                         )}>
-                          {patient.status}
+                          {patient.status === 'not_attended' ? 'Not Attended' : 'Attended'}
                         </span>
                       </td>
                       <td className="no-print">
@@ -227,16 +225,12 @@ export default function PatientsList() {
         </p>
         <div className="flex items-center gap-4">
           <span className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-primary" />
-            Admitted: {(patients || []).filter((p: any) => p.status === 'admitted').length}
+            <span className="w-2 h-2 rounded-full bg-success" />
+            Attended: {(patients || []).filter((p: any) => p.status === 'attended').length}
           </span>
           <span className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-destructive" />
-            Critical: {(patients || []).filter((p: any) => p.status === 'critical').length}
-          </span>
-          <span className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-muted-foreground" />
-            Discharged: {(patients || []).filter((p: any) => p.status === 'discharged').length}
+            <span className="w-2 h-2 rounded-full bg-warning" />
+            Not Attended: {(patients || []).filter((p: any) => p.status === 'not_attended').length}
           </span>
         </div>
       </div>

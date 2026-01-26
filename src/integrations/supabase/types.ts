@@ -335,7 +335,7 @@ export type Database = {
       doctor_status: "active" | "inactive"
       earning_type: "consultation" | "admission" | "medicine"
       gender: "male" | "female" | "other"
-      patient_status: "admitted" | "discharged" | "critical"
+      patient_status: "attended" | "not_attended"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -467,7 +467,7 @@ export const Constants = {
       doctor_status: ["active", "inactive"],
       earning_type: ["consultation", "admission", "medicine"],
       gender: ["male", "female", "other"],
-      patient_status: ["admitted", "discharged", "critical"],
+      patient_status: ["attended", "not_attended"],
     },
   },
 } as const

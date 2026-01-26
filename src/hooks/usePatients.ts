@@ -64,7 +64,7 @@ export function useDoctorPatients(doctorUserId: string) {
         .from('patients')
         .select('*')
         .eq('assigned_doctor_id', doctor.id)
-        .neq('status', 'discharged')
+        .eq('status', 'not_attended')
         .order('created_at', { ascending: false });
 
       if (error) throw error;
@@ -125,7 +125,7 @@ export function useUpdatePatient() {
   });
 }
 
-export function useDischargePatient() {
+export function useMarkAttended() {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -133,8 +133,7 @@ export function useDischargePatient() {
       const { data, error } = await supabase
         .from('patients')
         .update({
-          status: 'discharged' as PatientStatus,
-          discharge_date: new Date().toISOString().split('T')[0],
+          status: 'attended' as PatientStatus,
         })
         .eq('id', patientId)
         .select()
