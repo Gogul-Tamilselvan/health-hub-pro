@@ -1,4 +1,4 @@
-export type AppRole = 'admin' | 'doctor' | 'receptionist';
+export type AppRole = 'doctor' | 'receptionist';
 export type PatientStatus = 'admitted' | 'discharged' | 'critical';
 export type EarningType = 'consultation' | 'admission' | 'medicine';
 export type Gender = 'male' | 'female' | 'other';
