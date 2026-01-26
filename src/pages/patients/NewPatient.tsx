@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Select,
   SelectContent,
@@ -28,6 +29,8 @@ export default function NewPatient() {
     gender: '' as Gender | '',
     phone: '',
     health_problem: '',
+    consultation_fee: '',
+    is_paid: false,
   });
 
   const handleChange = (field: string, value: string) => {
@@ -49,6 +52,8 @@ export default function NewPatient() {
         gender: formData.gender as Gender,
         phone: formData.phone || '-',
         health_problem: formData.health_problem || '-',
+        consultation_fee: formData.consultation_fee ? parseFloat(formData.consultation_fee) : 0,
+        is_paid: formData.is_paid,
       });
 
       toast.success('Patient added successfully!');
@@ -147,6 +152,33 @@ export default function NewPatient() {
                   placeholder="Describe the patient's health problem (optional)"
                   rows={3}
                 />
+              </div>
+
+              {/* Consultation Fee */}
+              <div className="space-y-2">
+                <Label htmlFor="consultation_fee">Consultation Fee (₹)</Label>
+                <Input
+                  id="consultation_fee"
+                  type="number"
+                  min="0"
+                  value={formData.consultation_fee}
+                  onChange={(e) => handleChange('consultation_fee', e.target.value)}
+                  placeholder="Enter amount"
+                />
+              </div>
+
+              {/* Payment Status */}
+              <div className="space-y-2 flex items-end">
+                <div className="flex items-center space-x-3 h-10">
+                  <Checkbox
+                    id="is_paid"
+                    checked={formData.is_paid}
+                    onCheckedChange={(checked) => setFormData(prev => ({ ...prev, is_paid: checked as boolean }))}
+                  />
+                  <Label htmlFor="is_paid" className="cursor-pointer">
+                    Payment Received
+                  </Label>
+                </div>
               </div>
             </div>
           </div>

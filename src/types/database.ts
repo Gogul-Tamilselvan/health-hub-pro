@@ -43,6 +43,8 @@ export interface Patient {
   admission_date: string;
   discharge_date: string | null;
   status: PatientStatus;
+  consultation_fee: number;
+  is_paid: boolean;
   created_at: string;
   updated_at: string;
 }

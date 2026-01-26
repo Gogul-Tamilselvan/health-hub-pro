@@ -195,8 +195,8 @@ export default function PatientsList() {
                   <th>Token</th>
                   <th>Name</th>
                   <th>Age/Gender</th>
-                  <th>Phone</th>
-                  <th>Health Problem</th>
+                  <th>Fee</th>
+                  <th>Payment</th>
                   <th>Status</th>
                   <th className="no-print">Actions</th>
                 </tr>
@@ -225,9 +225,16 @@ export default function PatientsList() {
                       <td>
                         {patient.age} / {patient.gender.charAt(0).toUpperCase()}
                       </td>
-                      <td className="text-muted-foreground">{patient.phone}</td>
-                      <td className="max-w-[200px] truncate" title={patient.health_problem}>
-                        {patient.health_problem}
+                      <td className="text-muted-foreground">
+                        {patient.consultation_fee ? `₹${patient.consultation_fee}` : '-'}
+                      </td>
+                      <td>
+                        <span className={cn(
+                          "badge-status",
+                          patient.is_paid ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"
+                        )}>
+                          {patient.is_paid ? 'Paid' : 'Unpaid'}
+                        </span>
                       </td>
                       <td>
                         <span className={cn(
