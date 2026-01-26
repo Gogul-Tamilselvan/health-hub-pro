@@ -3,6 +3,8 @@ import { MainLayout } from '@/components/layout/MainLayout';
 import { PageHeader } from '@/components/ui/page-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { 
   Search, 
   UserPlus, 
@@ -13,10 +15,10 @@ import {
   Edit,
   CheckCircle,
   Loader2,
-  Download
+  Download,
+  X
 } from 'lucide-react';
-import { usePatients, useMarkAttended } from '@/hooks/usePatients';
-import { downloadPatientCard } from '@/lib/patientCard';
+import { usePatients, useMarkAttended, useUpdatePatient } from '@/hooks/usePatients';
 import { cn } from '@/lib/utils';
 import { Link } from 'react-router-dom';
 import {
@@ -32,20 +34,36 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { toast } from 'sonner';
+import { downloadPatientCard } from '@/lib/patientCard';
 
 export default function PatientsList() {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [viewPatient, setViewPatient] = useState<any>(null);
+  const [editPatient, setEditPatient] = useState<any>(null);
+  const [editForm, setEditForm] = useState({
+    full_name: '',
+    age: '',
+    phone: '',
+    health_problem: '',
+  });
 
   const { data: patients, isLoading, error } = usePatients();
   const markAttended = useMarkAttended();
+  const updatePatient = useUpdatePatient();
 
-  // Filter only today's patients
+  // Filter only today's patients and sort by creation time
   const today = new Date().toISOString().split('T')[0];
-  const todayPatients = (patients || []).filter((patient: any) => 
-    patient.admission_date === today
-  );
+  const todayPatients = (patients || [])
+    .filter((patient: any) => patient.admission_date === today)
+    .sort((a: any, b: any) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
 
   const filteredPatients = todayPatients.filter((patient: any) => {
     const matchesSearch = patient.full_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -66,8 +84,42 @@ export default function PatientsList() {
     }
   };
 
+  const handleOpenEdit = (patient: any) => {
+    setEditForm({
+      full_name: patient.full_name,
+      age: patient.age.toString(),
+      phone: patient.phone,
+      health_problem: patient.health_problem,
+    });
+    setEditPatient(patient);
+  };
+
+  const handleSaveEdit = async () => {
+    if (!editPatient) return;
+    
+    try {
+      await updatePatient.mutateAsync({
+        id: editPatient.id,
+        full_name: editForm.full_name,
+        age: parseInt(editForm.age),
+        phone: editForm.phone,
+        health_problem: editForm.health_problem,
+      });
+      toast.success('Patient updated successfully');
+      setEditPatient(null);
+    } catch (error: any) {
+      toast.error('Failed to update: ' + error.message);
+    }
+  };
+
   const handlePrint = () => {
     window.print();
+  };
+
+  // Get token number for a patient (1-based index for today)
+  const getTokenNumber = (patientId: string) => {
+    const index = todayPatients.findIndex((p: any) => p.id === patientId);
+    return index + 1;
   };
 
   if (error) {
@@ -140,7 +192,7 @@ export default function PatientsList() {
             <table className="table-medical">
               <thead>
                 <tr>
-                  <th>Patient ID</th>
+                  <th>Token</th>
                   <th>Name</th>
                   <th>Age/Gender</th>
                   <th>Phone</th>
@@ -159,15 +211,15 @@ export default function PatientsList() {
                 ) : (
                   filteredPatients.map((patient: any) => (
                     <tr key={patient.id}>
-                      <td className="font-mono text-primary font-medium">
-                        {patient.patient_id}
+                      <td>
+                        <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold text-lg">
+                          {getTokenNumber(patient.id)}
+                        </div>
                       </td>
                       <td>
-                        <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary text-sm font-semibold">
-                            {patient.full_name.charAt(0)}
-                          </div>
+                        <div className="flex flex-col">
                           <span className="font-medium">{patient.full_name}</span>
+                          <span className="text-xs text-muted-foreground">{patient.patient_id}</span>
                         </div>
                       </td>
                       <td>
@@ -205,16 +257,25 @@ export default function PatientsList() {
                             )}
                             <DropdownMenuItem 
                               className="gap-2"
-                              onClick={() => downloadPatientCard(patient)}
+                              onClick={() => downloadPatientCard({
+                                ...patient,
+                                token_number: getTokenNumber(patient.id)
+                              })}
                             >
                               <Download className="w-4 h-4" />
                               Download Card
                             </DropdownMenuItem>
-                            <DropdownMenuItem className="gap-2">
+                            <DropdownMenuItem 
+                              className="gap-2"
+                              onClick={() => setViewPatient(patient)}
+                            >
                               <Eye className="w-4 h-4" />
                               View Details
                             </DropdownMenuItem>
-                            <DropdownMenuItem className="gap-2">
+                            <DropdownMenuItem 
+                              className="gap-2"
+                              onClick={() => handleOpenEdit(patient)}
+                            >
                               <Edit className="w-4 h-4" />
                               Edit Patient
                             </DropdownMenuItem>
@@ -246,6 +307,128 @@ export default function PatientsList() {
           </span>
         </div>
       </div>
+
+      {/* View Patient Dialog */}
+      <Dialog open={!!viewPatient} onOpenChange={() => setViewPatient(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Patient Details</DialogTitle>
+          </DialogHeader>
+          {viewPatient && (
+            <div className="space-y-4">
+              <div className="flex items-center gap-4">
+                <div className="w-16 h-16 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold text-2xl">
+                  {getTokenNumber(viewPatient.id)}
+                </div>
+                <div>
+                  <h3 className="text-xl font-semibold">{viewPatient.full_name}</h3>
+                  <p className="text-sm text-muted-foreground">{viewPatient.patient_id}</p>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4 pt-4 border-t">
+                <div>
+                  <p className="text-sm text-muted-foreground">Age</p>
+                  <p className="font-medium">{viewPatient.age} years</p>
+                </div>
+                <div>
+                  <p className="text-sm text-muted-foreground">Gender</p>
+                  <p className="font-medium capitalize">{viewPatient.gender}</p>
+                </div>
+                <div>
+                  <p className="text-sm text-muted-foreground">Phone</p>
+                  <p className="font-medium">{viewPatient.phone}</p>
+                </div>
+                <div>
+                  <p className="text-sm text-muted-foreground">Status</p>
+                  <span className={cn(
+                    "badge-status",
+                    viewPatient.status === 'attended' && "badge-attended",
+                    viewPatient.status === 'not_attended' && "badge-not-attended"
+                  )}>
+                    {viewPatient.status === 'not_attended' ? 'Not Attended' : 'Attended'}
+                  </span>
+                </div>
+              </div>
+              <div className="pt-4 border-t">
+                <p className="text-sm text-muted-foreground mb-1">Health Problem</p>
+                <p className="font-medium">{viewPatient.health_problem}</p>
+              </div>
+              <div className="pt-4 border-t">
+                <p className="text-sm text-muted-foreground mb-1">Registration Date</p>
+                <p className="font-medium">
+                  {new Date(viewPatient.admission_date).toLocaleDateString('en-IN', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric'
+                  })}
+                </p>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Patient Dialog */}
+      <Dialog open={!!editPatient} onOpenChange={() => setEditPatient(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Edit Patient</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="edit_name">Full Name</Label>
+              <Input
+                id="edit_name"
+                value={editForm.full_name}
+                onChange={(e) => setEditForm(prev => ({ ...prev, full_name: e.target.value }))}
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="edit_age">Age</Label>
+                <Input
+                  id="edit_age"
+                  type="number"
+                  value={editForm.age}
+                  onChange={(e) => setEditForm(prev => ({ ...prev, age: e.target.value }))}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="edit_phone">Phone</Label>
+                <Input
+                  id="edit_phone"
+                  value={editForm.phone}
+                  onChange={(e) => setEditForm(prev => ({ ...prev, phone: e.target.value }))}
+                />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="edit_health">Health Problem</Label>
+              <Textarea
+                id="edit_health"
+                value={editForm.health_problem}
+                onChange={(e) => setEditForm(prev => ({ ...prev, health_problem: e.target.value }))}
+                rows={3}
+              />
+            </div>
+            <div className="flex justify-end gap-3 pt-4">
+              <Button variant="outline" onClick={() => setEditPatient(null)}>
+                Cancel
+              </Button>
+              <Button 
+                className="btn-medical" 
+                onClick={handleSaveEdit}
+                disabled={updatePatient.isPending}
+              >
+                {updatePatient.isPending ? (
+                  <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                ) : null}
+                Save Changes
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </MainLayout>
   );
 }

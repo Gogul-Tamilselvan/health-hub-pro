@@ -7,6 +7,7 @@ interface PatientCardData {
   health_problem: string;
   admission_date: string;
   status: string;
+  token_number?: number;
 }
 
 export function downloadPatientCard(patient: PatientCardData) {
@@ -39,14 +40,23 @@ export function downloadPatientCard(patient: PatientCardData) {
         }
         .header h1 { font-size: 20px; margin-bottom: 4px; }
         .header p { font-size: 12px; opacity: 0.9; }
-        .patient-id {
-          background: rgba(255,255,255,0.2);
-          padding: 8px 16px;
-          border-radius: 20px;
-          display: inline-block;
-          margin-top: 12px;
+        .token-number {
+          background: rgba(255,255,255,0.95);
+          color: #10b981;
+          width: 60px;
+          height: 60px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin: 12px auto 0;
           font-weight: bold;
-          font-size: 14px;
+          font-size: 28px;
+        }
+        .patient-id {
+          font-size: 11px;
+          opacity: 0.8;
+          margin-top: 8px;
         }
         .content { padding: 20px; }
         .patient-name {
@@ -98,6 +108,7 @@ export function downloadPatientCard(patient: PatientCardData) {
         <div class="header">
           <h1>MediCare Hospital</h1>
           <p>Patient Appointment Card</p>
+          <div class="token-number">${patient.token_number || '-'}</div>
           <div class="patient-id">${patient.patient_id}</div>
         </div>
         <div class="content">
