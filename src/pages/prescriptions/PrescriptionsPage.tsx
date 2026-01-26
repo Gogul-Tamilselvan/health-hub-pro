@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { PageHeader } from '@/components/ui/page-header';
 import { Button } from '@/components/ui/button';
@@ -13,19 +13,20 @@ import {
   Pill
 } from 'lucide-react';
 import { mockPrescriptions } from '@/data/mockData';
-import { cn } from '@/lib/utils';
+import { PrescriptionPrintView } from '@/components/prescriptions/PrescriptionPrintView';
 
 export default function PrescriptionsPage() {
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedPrescription, setSelectedPrescription] = useState<string | null>(null);
+  const [selectedPrescription, setSelectedPrescription] = useState<typeof mockPrescriptions[0] | null>(null);
+  const printRef = useRef<HTMLDivElement>(null);
 
   const filteredPrescriptions = mockPrescriptions.filter(rx => 
     rx.patientName.toLowerCase().includes(searchQuery.toLowerCase()) ||
     rx.diagnosis.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const handlePrint = (prescriptionId: string) => {
-    setSelectedPrescription(prescriptionId);
+  const handlePrint = (rx: typeof mockPrescriptions[0]) => {
+    setSelectedPrescription(rx);
     setTimeout(() => window.print(), 100);
   };
 
@@ -55,14 +56,11 @@ export default function PrescriptionsPage() {
       </div>
 
       {/* Prescriptions Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 no-print">
         {filteredPrescriptions.map((rx) => (
           <div 
             key={rx.id} 
-            className={cn(
-              "card-medical p-6",
-              selectedPrescription === rx.id && "print-only"
-            )}
+            className="card-medical p-6"
           >
             {/* Header */}
             <div className="flex items-start justify-between mb-6 pb-4 border-b border-border">
@@ -87,8 +85,8 @@ export default function PrescriptionsPage() {
               <Button 
                 variant="outline" 
                 size="sm" 
-                className="gap-2 no-print"
-                onClick={() => handlePrint(rx.id)}
+                className="gap-2"
+                onClick={() => handlePrint(rx)}
               >
                 <Printer className="w-4 h-4" />
                 Print
@@ -142,22 +140,17 @@ export default function PrescriptionsPage() {
                 ))}
               </div>
             </div>
-
-            {/* Print Footer */}
-            <div className="mt-8 pt-4 border-t border-border hidden print:block">
-              <div className="flex justify-between">
-                <div>
-                  <p className="text-sm text-muted-foreground">Prescription ID: {rx.id}</p>
-                </div>
-                <div className="text-right">
-                  <p className="font-medium">{rx.doctorName}</p>
-                  <p className="text-sm text-muted-foreground">Signature</p>
-                </div>
-              </div>
-            </div>
           </div>
         ))}
       </div>
+
+      {/* Print View - Only visible when printing */}
+      {selectedPrescription && (
+        <PrescriptionPrintView 
+          ref={printRef}
+          prescription={selectedPrescription}
+        />
+      )}
     </MainLayout>
   );
 }
