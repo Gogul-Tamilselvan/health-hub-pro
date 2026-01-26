@@ -14,6 +14,83 @@ export type Database = {
   }
   public: {
     Tables: {
+      bill_items: {
+        Row: {
+          bill_id: string
+          id: string
+          medicine_id: string | null
+          medicine_name: string
+          price_per_unit: number
+          quantity: number
+          total: number
+        }
+        Insert: {
+          bill_id: string
+          id?: string
+          medicine_id?: string | null
+          medicine_name: string
+          price_per_unit: number
+          quantity: number
+          total: number
+        }
+        Update: {
+          bill_id?: string
+          id?: string
+          medicine_id?: string | null
+          medicine_name?: string
+          price_per_unit?: number
+          quantity?: number
+          total?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bill_items_bill_id_fkey"
+            columns: ["bill_id"]
+            isOneToOne: false
+            referencedRelation: "bills"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bill_items_medicine_id_fkey"
+            columns: ["medicine_id"]
+            isOneToOne: false
+            referencedRelation: "medicines"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bills: {
+        Row: {
+          bill_number: string
+          created_at: string
+          id: string
+          patient_id: string | null
+          total_amount: number
+        }
+        Insert: {
+          bill_number: string
+          created_at?: string
+          id?: string
+          patient_id?: string | null
+          total_amount: number
+        }
+        Update: {
+          bill_number?: string
+          created_at?: string
+          id?: string
+          patient_id?: string | null
+          total_amount?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bills_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       doctors: {
         Row: {
           created_at: string | null
@@ -317,6 +394,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      generate_bill_number: { Args: never; Returns: string }
       generate_patient_id: { Args: never; Returns: string }
       get_user_role: {
         Args: { _user_id: string }

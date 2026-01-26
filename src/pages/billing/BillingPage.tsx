@@ -25,12 +25,14 @@ import {
   Printer, 
   Receipt,
   Loader2,
-  Search
+  Search,
+  Save
 } from 'lucide-react';
 import { usePatients } from '@/hooks/usePatients';
 import { useMedicines } from '@/hooks/useMedicines';
 import { formatCurrency } from '@/lib/currency';
 import { toast } from 'sonner';
+import { supabase } from '@/integrations/supabase/client';
 
 interface BillItem {
   id: string;
@@ -47,6 +49,8 @@ export default function BillingPage() {
   const [billItems, setBillItems] = useState<BillItem[]>([]);
   const [selectedMedicineId, setSelectedMedicineId] = useState('');
   const [quantity, setQuantity] = useState('1');
+  const [isSaving, setIsSaving] = useState(false);
+  const [savedBillNumber, setSavedBillNumber] = useState<string | null>(null);
 
   const { data: patients, isLoading: patientsLoading } = usePatients();
   const { data: medicines, isLoading: medicinesLoading } = useMedicines();
@@ -82,13 +86,11 @@ export default function BillingPage() {
     const existingIndex = billItems.findIndex(item => item.medicine_id === selectedMedicineId);
     
     if (existingIndex >= 0) {
-      // Update quantity
       const updated = [...billItems];
       updated[existingIndex].quantity += qty;
       updated[existingIndex].total = updated[existingIndex].quantity * updated[existingIndex].price_per_unit;
       setBillItems(updated);
     } else {
-      // Add new item
       const newItem: BillItem = {
         id: crypto.randomUUID(),
         medicine_id: medicine.id,
@@ -102,10 +104,12 @@ export default function BillingPage() {
 
     setSelectedMedicineId('');
     setQuantity('1');
+    setSavedBillNumber(null); // Reset saved state when items change
   };
 
   const handleRemoveItem = (id: string) => {
     setBillItems(billItems.filter(item => item.id !== id));
+    setSavedBillNumber(null);
   };
 
   const handleUpdateQuantity = (id: string, newQty: number) => {
@@ -115,12 +119,82 @@ export default function BillingPage() {
         ? { ...item, quantity: newQty, total: newQty * item.price_per_unit }
         : item
     ));
+    setSavedBillNumber(null);
   };
 
   const totalAmount = useMemo(() => 
     billItems.reduce((sum, item) => sum + item.total, 0), 
     [billItems]
   );
+
+  const handleSaveBill = async () => {
+    if (!selectedPatient) {
+      toast.error('Please select a patient');
+      return;
+    }
+    if (billItems.length === 0) {
+      toast.error('Please add at least one item');
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      // Generate bill number
+      const { data: billNumberData, error: billNumberError } = await supabase
+        .rpc('generate_bill_number');
+      
+      if (billNumberError) throw billNumberError;
+      const billNumber = billNumberData;
+
+      // Create bill
+      const { data: billData, error: billError } = await supabase
+        .from('bills')
+        .insert({
+          bill_number: billNumber,
+          patient_id: selectedPatientId,
+          total_amount: totalAmount,
+        })
+        .select()
+        .single();
+
+      if (billError) throw billError;
+
+      // Create bill items
+      const billItemsToInsert = billItems.map(item => ({
+        bill_id: billData.id,
+        medicine_id: item.medicine_id,
+        medicine_name: item.medicine_name,
+        quantity: item.quantity,
+        price_per_unit: item.price_per_unit,
+        total: item.total,
+      }));
+
+      const { error: itemsError } = await supabase
+        .from('bill_items')
+        .insert(billItemsToInsert);
+
+      if (itemsError) throw itemsError;
+
+      // Record in earnings
+      const { error: earningsError } = await supabase
+        .from('earnings')
+        .insert({
+          type: 'medicine',
+          amount: totalAmount,
+          description: `Medicine bill ${billNumber} for ${selectedPatient.full_name}`,
+          patient_id: selectedPatientId,
+        });
+
+      if (earningsError) throw earningsError;
+
+      setSavedBillNumber(billNumber);
+      toast.success(`Bill ${billNumber} saved successfully!`);
+    } catch (error: any) {
+      toast.error('Failed to save bill: ' + error.message);
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
   const handlePrintBill = () => {
     if (!selectedPatient) {
@@ -132,12 +206,14 @@ export default function BillingPage() {
       return;
     }
 
+    const displayBillNumber = savedBillNumber || 'DRAFT';
+
     const billHTML = `
       <!DOCTYPE html>
       <html>
       <head>
         <meta charset="UTF-8">
-        <title>Bill - ${selectedPatient.patient_id}</title>
+        <title>Bill - ${displayBillNumber}</title>
         <style>
           * { margin: 0; padding: 0; box-sizing: border-box; }
           @page { size: 80mm auto; margin: 0; }
@@ -150,6 +226,7 @@ export default function BillingPage() {
           .header { text-align: center; margin-bottom: 10px; border-bottom: 1px dashed #000; padding-bottom: 10px; }
           .hospital-name { font-size: 14px; font-weight: bold; }
           .subtitle { font-size: 10px; margin-top: 4px; }
+          .bill-number { font-size: 9px; margin-top: 4px; color: #666; }
           .patient-info { margin: 10px 0; font-size: 11px; border-bottom: 1px dashed #000; padding-bottom: 10px; }
           .patient-info div { margin: 3px 0; }
           .items-header { display: flex; font-size: 10px; font-weight: bold; border-bottom: 1px solid #000; padding: 5px 0; }
@@ -170,6 +247,7 @@ export default function BillingPage() {
         <div class="header">
           <div class="hospital-name">Enathi Siddha Farm</div>
           <div class="subtitle">Medicine Bill</div>
+          <div class="bill-number">${displayBillNumber}</div>
         </div>
         <div class="patient-info">
           <div><strong>Patient:</strong> ${selectedPatient.full_name}</div>
@@ -219,6 +297,7 @@ export default function BillingPage() {
   const handleClearBill = () => {
     setBillItems([]);
     setSelectedPatientId('');
+    setSavedBillNumber(null);
   };
 
   const isLoading = patientsLoading || medicinesLoading;
@@ -235,14 +314,6 @@ export default function BillingPage() {
           disabled={billItems.length === 0 && !selectedPatientId}
         >
           Clear
-        </Button>
-        <Button 
-          className="btn-medical gap-2"
-          onClick={handlePrintBill}
-          disabled={billItems.length === 0 || !selectedPatientId}
-        >
-          <Printer className="w-4 h-4" />
-          Print Bill
         </Button>
       </PageHeader>
 
@@ -270,7 +341,7 @@ export default function BillingPage() {
                     className="pl-9"
                   />
                 </div>
-                <Select value={selectedPatientId} onValueChange={setSelectedPatientId}>
+                <Select value={selectedPatientId} onValueChange={(v) => { setSelectedPatientId(v); setSavedBillNumber(null); }}>
                   <SelectTrigger>
                     <SelectValue placeholder="Select patient" />
                   </SelectTrigger>
@@ -387,12 +458,43 @@ export default function BillingPage() {
                 </TableBody>
               </Table>
               
-              {/* Total */}
+              {/* Total & Actions */}
               {billItems.length > 0 && (
-                <div className="p-5 border-t bg-muted/30">
+                <div className="p-5 border-t bg-muted/30 space-y-4">
                   <div className="flex justify-between items-center">
                     <span className="text-lg font-semibold">Total Amount</span>
                     <span className="text-2xl font-bold text-primary">{formatCurrency(totalAmount)}</span>
+                  </div>
+                  
+                  {savedBillNumber && (
+                    <div className="p-3 bg-success/10 text-success rounded-lg text-sm text-center">
+                      ✓ Bill saved: <strong>{savedBillNumber}</strong>
+                    </div>
+                  )}
+
+                  <div className="flex gap-3">
+                    {!savedBillNumber ? (
+                      <Button
+                        className="flex-1 btn-medical gap-2"
+                        onClick={handleSaveBill}
+                        disabled={isSaving || !selectedPatientId}
+                      >
+                        {isSaving ? (
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : (
+                          <Save className="w-4 h-4" />
+                        )}
+                        Save Bill
+                      </Button>
+                    ) : (
+                      <Button
+                        className="flex-1 btn-medical gap-2"
+                        onClick={handlePrintBill}
+                      >
+                        <Printer className="w-4 h-4" />
+                        Print Bill
+                      </Button>
+                    )}
                   </div>
                 </div>
               )}
