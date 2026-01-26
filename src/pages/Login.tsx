@@ -58,38 +58,24 @@ export default function Login() {
         
         <div className="relative z-10 flex flex-col justify-center px-12 lg:px-20">
           <div className="flex items-center gap-4 mb-8">
-            <div className="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
-              <Activity className="w-10 h-10 text-white" />
+            <div className="w-20 h-20 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center overflow-hidden">
+              <img src="/images/logo.png" alt="Logo" className="w-16 h-16 object-contain" />
             </div>
             <div>
-              <h1 className="text-4xl font-bold text-white">MediCare</h1>
-              <p className="text-white/80">Hospital Management System</p>
+              <h1 className="text-2xl font-bold text-white leading-tight">Meera Mohideen</h1>
+              <p className="text-white/80">Siddha Farm</p>
             </div>
           </div>
           
           <h2 className="text-3xl lg:text-4xl font-bold text-white leading-tight mb-6">
-            Streamline Your<br />
-            Hospital Operations
+            100 Years of<br />
+            Traditional Healing
           </h2>
           
           <p className="text-lg text-white/80 max-w-md">
-            Manage patients, doctors, medicines, and finances all in one place. 
+            Manage patients, medicines, and finances all in one place. 
             Designed for healthcare professionals.
           </p>
-
-          <div className="mt-12 grid grid-cols-2 gap-6">
-            {[
-              { value: '10k+', label: 'Patients Managed' },
-              { value: '500+', label: 'Active Doctors' },
-              { value: '99.9%', label: 'Uptime' },
-              { value: '24/7', label: 'Support' },
-            ].map((stat, i) => (
-              <div key={i} className="bg-white/10 backdrop-blur-sm rounded-xl p-4">
-                <p className="text-2xl font-bold text-white">{stat.value}</p>
-                <p className="text-white/70 text-sm">{stat.label}</p>
-              </div>
-            ))}
-          </div>
         </div>
       </div>
 
@@ -98,12 +84,12 @@ export default function Login() {
         <div className="w-full max-w-md">
           {/* Mobile Logo */}
           <div className="flex items-center gap-3 mb-8 lg:hidden">
-            <div className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center">
-              <Activity className="w-7 h-7 text-primary-foreground" />
+            <div className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center overflow-hidden">
+              <img src="/images/logo.png" alt="Logo" className="w-10 h-10 object-contain" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-foreground">MediCare</h1>
-              <p className="text-muted-foreground text-sm">Hospital System</p>
+              <h1 className="text-xl font-bold text-foreground">Meera Mohideen</h1>
+              <p className="text-muted-foreground text-sm">Siddha Farm</p>
             </div>
           </div>
 

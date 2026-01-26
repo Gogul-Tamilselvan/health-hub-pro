@@ -69,12 +69,12 @@ export function Sidebar() {
       <div className="flex items-center justify-between h-16 px-4 border-b border-sidebar-border">
         {!isCollapsed && (
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-sidebar-primary flex items-center justify-center">
-              <Activity className="w-6 h-6 text-sidebar-primary-foreground" />
+            <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center overflow-hidden">
+              <img src="/images/logo.png" alt="Logo" className="w-8 h-8 object-contain" />
             </div>
             <div>
-              <h1 className="font-bold text-lg text-sidebar-foreground">MediCare</h1>
-              <p className="text-xs text-sidebar-foreground/60">Hospital System</p>
+              <h1 className="font-bold text-sm text-sidebar-foreground">Meera Mohideen</h1>
+              <p className="text-xs text-sidebar-foreground/60">Siddha Farm</p>
             </div>
           </div>
         )}
