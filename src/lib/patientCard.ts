@@ -20,89 +20,98 @@ export function downloadPatientCard(patient: PatientCardData) {
       <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         @page { 
-          size: 80mm 110mm; 
+          size: 80mm 100mm; 
           margin: 0; 
+        }
+        @media print {
+          body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         }
         body { 
           font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-          background: #f0f4f3;
-          padding: 20px;
+          background: white;
+          width: 80mm;
+          height: 100mm;
+          margin: 0;
+          padding: 3mm;
         }
         .card {
-          max-width: 400px;
-          margin: 0 auto;
-          background: white;
-          border-radius: 16px;
-          box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+          width: 100%;
+          height: 100%;
+          border: 1px solid #10b981;
+          border-radius: 6px;
           overflow: hidden;
         }
         .header {
           background: linear-gradient(135deg, #10b981 0%, #14b8a6 100%);
           color: white;
-          padding: 20px;
+          padding: 6px 8px;
           text-align: center;
         }
-        .header h1 { font-size: 20px; margin-bottom: 4px; }
-        .header p { font-size: 12px; opacity: 0.9; }
+        .header h1 { font-size: 11px; margin-bottom: 2px; }
+        .header p { font-size: 8px; opacity: 0.9; }
+        .token-section {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          margin-top: 4px;
+        }
         .token-number {
           background: rgba(255,255,255,0.95);
           color: #10b981;
-          width: 60px;
-          height: 60px;
+          width: 32px;
+          height: 32px;
           border-radius: 50%;
           display: flex;
           align-items: center;
           justify-content: center;
-          margin: 12px auto 0;
           font-weight: bold;
-          font-size: 28px;
+          font-size: 16px;
         }
         .patient-id {
-          font-size: 11px;
-          opacity: 0.8;
-          margin-top: 8px;
+          font-size: 8px;
+          opacity: 0.9;
         }
-        .content { padding: 20px; }
+        .content { padding: 6px 8px; }
         .patient-name {
           text-align: center;
-          padding-bottom: 16px;
+          padding-bottom: 5px;
           border-bottom: 1px solid #e5e7eb;
-          margin-bottom: 16px;
+          margin-bottom: 5px;
         }
-        .patient-name h2 { font-size: 22px; color: #1f2937; }
+        .patient-name h2 { font-size: 12px; color: #1f2937; margin-bottom: 3px; }
         .patient-name .status {
           display: inline-block;
-          padding: 4px 12px;
-          border-radius: 12px;
-          font-size: 12px;
+          padding: 2px 6px;
+          border-radius: 8px;
+          font-size: 7px;
           font-weight: 500;
-          margin-top: 8px;
         }
         .status.attended { background: #d1fae5; color: #059669; }
         .status.not_attended { background: #fef3c7; color: #d97706; }
-        .details { display: grid; gap: 12px; }
+        .details { display: grid; gap: 3px; }
         .detail-row {
           display: flex;
           justify-content: space-between;
-          padding: 8px 0;
+          padding: 2px 0;
           border-bottom: 1px dashed #e5e7eb;
         }
         .detail-row:last-child { border-bottom: none; }
-        .label { color: #6b7280; font-size: 13px; }
-        .value { color: #1f2937; font-weight: 500; font-size: 14px; text-align: right; }
+        .label { color: #6b7280; font-size: 8px; }
+        .value { color: #1f2937; font-weight: 500; font-size: 8px; text-align: right; }
         .health-problem {
           background: #f9fafb;
-          padding: 12px;
-          border-radius: 8px;
-          margin-top: 16px;
+          padding: 4px 6px;
+          border-radius: 4px;
+          margin-top: 5px;
         }
-        .health-problem .label { margin-bottom: 6px; display: block; }
-        .health-problem .value { text-align: left; }
+        .health-problem .label { margin-bottom: 2px; display: block; font-size: 8px; }
+        .health-problem .value { text-align: left; font-size: 8px; }
         .footer {
           text-align: center;
-          padding: 16px 20px;
+          padding: 4px;
           background: #f9fafb;
-          font-size: 11px;
+          font-size: 6px;
           color: #9ca3af;
         }
       </style>
@@ -112,8 +121,10 @@ export function downloadPatientCard(patient: PatientCardData) {
         <div class="header">
           <h1>Enathi Siddha Farm</h1>
           <p>Patient Appointment Card</p>
-          <div class="token-number">${patient.token_number || '-'}</div>
-          <div class="patient-id">${patient.patient_id}</div>
+          <div class="token-section">
+            <div class="token-number">${patient.token_number || '-'}</div>
+            <div class="patient-id">${patient.patient_id}</div>
+          </div>
         </div>
         <div class="content">
           <div class="patient-name">
