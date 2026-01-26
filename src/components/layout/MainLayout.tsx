@@ -35,8 +35,8 @@ export function MainLayout({ children, requiredRoles }: MainLayoutProps) {
   return (
     <div className="min-h-screen bg-background">
       <Sidebar />
-      <main className="pl-64 min-h-screen transition-all duration-300">
-        <div className="p-6 md:p-8 max-w-7xl mx-auto animate-fade-in">
+      <main className="lg:pl-64 min-h-screen transition-all duration-300">
+        <div className="p-4 md:p-6 lg:p-8 max-w-7xl mx-auto animate-fade-in pt-16 lg:pt-6">
           {children}
         </div>
       </main>

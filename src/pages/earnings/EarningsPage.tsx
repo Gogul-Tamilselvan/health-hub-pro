@@ -113,7 +113,7 @@ export default function EarningsPage() {
       </PageHeader>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6 mb-6 md:mb-8">
         <StatCard
           title="Total Earnings"
           value={formatCurrency(totalEarnings)}
@@ -122,35 +122,35 @@ export default function EarningsPage() {
           variant="primary"
         />
         <StatCard
-          title="Consultation Fees"
+          title="Consultation"
           value={formatCurrency(consultationTotal)}
-          subtitle="Consultation charges"
+          subtitle="Fees"
           icon={CreditCard}
           variant="default"
         />
         <StatCard
-          title="Admission Charges"
+          title="Admission"
           value={formatCurrency(admissionTotal)}
-          subtitle="Admission fees"
+          subtitle="Charges"
           icon={Building2}
           variant="default"
         />
         <StatCard
-          title="Medicine Billing"
+          title="Medicine"
           value={formatCurrency(medicineTotal)}
-          subtitle="Medicine sales"
+          subtitle="Sales"
           icon={Pill}
           variant="default"
         />
       </div>
 
       {/* Filters */}
-      <div className="card-medical p-4 mb-6 no-print">
-        <div className="flex flex-col md:flex-row gap-4">
+      <div className="card-medical p-3 sm:p-4 mb-4 sm:mb-6 no-print">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 sm:gap-4">
           <Select value={dateRange} onValueChange={(v: any) => setDateRange(v)}>
-            <SelectTrigger className="w-full md:w-[180px]">
-              <Calendar className="w-4 h-4 mr-2" />
-              <SelectValue placeholder="Select period" />
+            <SelectTrigger className="w-full sm:w-[140px]">
+              <Calendar className="w-4 h-4 mr-2 hidden sm:block" />
+              <SelectValue placeholder="Period" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="daily">Daily</SelectItem>
@@ -159,8 +159,8 @@ export default function EarningsPage() {
             </SelectContent>
           </Select>
           <Select value={typeFilter} onValueChange={(v: any) => setTypeFilter(v)}>
-            <SelectTrigger className="w-full md:w-[180px]">
-              <SelectValue placeholder="Filter by type" />
+            <SelectTrigger className="w-full sm:w-[140px]">
+              <SelectValue placeholder="Type" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Types</SelectItem>
@@ -173,26 +173,26 @@ export default function EarningsPage() {
             type="date"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
-            className="w-full md:w-[180px]"
+            className="w-full sm:w-[140px]"
             placeholder="Start date"
           />
           <Input
             type="date"
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
-            className="w-full md:w-[180px]"
+            className="w-full sm:w-[140px]"
             placeholder="End date"
           />
           <Button 
             variant="outline" 
-            className="md:ml-auto"
+            className="col-span-2 sm:col-span-1 sm:ml-auto"
             onClick={() => {
               setStartDate('');
               setEndDate('');
               setTypeFilter('all');
             }}
           >
-            Clear Filters
+            Clear
           </Button>
         </div>
       </div>

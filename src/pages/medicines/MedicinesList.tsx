@@ -425,43 +425,43 @@ export default function MedicinesList() {
       )}
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6 no-print">
-        <div className="card-medical p-4 flex items-center gap-4">
-          <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-            <Pill className="w-5 h-5 text-primary" />
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-4 sm:mb-6 no-print">
+        <div className="card-medical p-3 sm:p-4 flex items-center gap-3 sm:gap-4">
+          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+            <Pill className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
           </div>
-          <div>
-            <p className="text-2xl font-bold">{medicines?.length || 0}</p>
-            <p className="text-sm text-muted-foreground">Total Medicines</p>
-          </div>
-        </div>
-        <div className="card-medical p-4 flex items-center gap-4">
-          <div className="w-10 h-10 rounded-lg bg-success/10 flex items-center justify-center">
-            <Package className="w-5 h-5 text-success" />
-          </div>
-          <div>
-            <p className="text-2xl font-bold">{categories?.length || 0}</p>
-            <p className="text-sm text-muted-foreground">Categories</p>
+          <div className="min-w-0">
+            <p className="text-lg sm:text-2xl font-bold truncate">{medicines?.length || 0}</p>
+            <p className="text-xs sm:text-sm text-muted-foreground truncate">Total Medicines</p>
           </div>
         </div>
-        <div className="card-medical p-4 flex items-center gap-4">
-          <div className="w-10 h-10 rounded-lg bg-warning/10 flex items-center justify-center">
-            <AlertTriangle className="w-5 h-5 text-warning" />
+        <div className="card-medical p-3 sm:p-4 flex items-center gap-3 sm:gap-4">
+          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-success/10 flex items-center justify-center">
+            <Package className="w-4 h-4 sm:w-5 sm:h-5 text-success" />
           </div>
-          <div>
-            <p className="text-2xl font-bold">{lowStockCount}</p>
-            <p className="text-sm text-muted-foreground">Low Stock</p>
+          <div className="min-w-0">
+            <p className="text-lg sm:text-2xl font-bold">{categories?.length || 0}</p>
+            <p className="text-xs sm:text-sm text-muted-foreground">Categories</p>
           </div>
         </div>
-        <div className="card-medical p-4 flex items-center gap-4">
-          <div className="w-10 h-10 rounded-lg bg-muted flex items-center justify-center">
-            <Pill className="w-5 h-5 text-muted-foreground" />
+        <div className="card-medical p-3 sm:p-4 flex items-center gap-3 sm:gap-4">
+          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-warning/10 flex items-center justify-center">
+            <AlertTriangle className="w-4 h-4 sm:w-5 sm:h-5 text-warning" />
           </div>
-          <div>
-            <p className="text-2xl font-bold">
+          <div className="min-w-0">
+            <p className="text-lg sm:text-2xl font-bold">{lowStockCount}</p>
+            <p className="text-xs sm:text-sm text-muted-foreground">Low Stock</p>
+          </div>
+        </div>
+        <div className="card-medical p-3 sm:p-4 flex items-center gap-3 sm:gap-4">
+          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-muted flex items-center justify-center">
+            <Pill className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-lg sm:text-2xl font-bold truncate">
               ₹{(medicines || []).reduce((sum, m) => sum + (m.quantity * Number(m.price_per_unit)), 0).toLocaleString('en-IN')}
             </p>
-            <p className="text-sm text-muted-foreground">Total Value</p>
+            <p className="text-xs sm:text-sm text-muted-foreground">Total Value</p>
           </div>
         </div>
       </div>
