@@ -194,16 +194,12 @@
     @apply inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium;
   }
 
-  .badge-admitted {
-    @apply badge-status bg-primary/10 text-primary;
+  .badge-attended {
+    @apply badge-status bg-success/10 text-success;
   }
 
-  .badge-discharged {
-    @apply badge-status bg-muted text-muted-foreground;
-  }
-
-  .badge-critical {
-    @apply badge-status bg-destructive/10 text-destructive;
+  .badge-not-attended {
+    @apply badge-status bg-warning/10 text-warning;
   }
 }
 

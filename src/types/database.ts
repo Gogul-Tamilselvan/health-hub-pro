@@ -1,5 +1,5 @@
 export type AppRole = 'doctor' | 'receptionist';
-export type PatientStatus = 'admitted' | 'discharged' | 'critical';
+export type PatientStatus = 'attended' | 'not_attended';
 export type EarningType = 'consultation' | 'admission' | 'medicine';
 export type Gender = 'male' | 'female' | 'other';
 export type DoctorStatus = 'active' | 'inactive';
