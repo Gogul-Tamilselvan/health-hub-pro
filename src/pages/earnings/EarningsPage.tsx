@@ -43,6 +43,7 @@ export default function EarningsPage() {
   const [dateRange, setDateRange] = useState<'daily' | 'monthly' | 'yearly'>('monthly');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
+  const [typeFilter, setTypeFilter] = useState<'all' | 'consultation' | 'admission' | 'medicine'>('all');
 
   const { data: earnings, isLoading } = useEarnings(startDate || undefined, endDate || undefined);
   const { data: stats } = useEarningsStats();
@@ -80,9 +81,14 @@ export default function EarningsPage() {
     }
   };
 
+  // Filter earnings by type
+  const filteredEarnings = (earnings || []).filter(earning => 
+    typeFilter === 'all' || earning.type === typeFilter
+  );
+
   if (isLoading) {
     return (
-      <MainLayout requiredRoles={['receptionist']}>
+      <MainLayout requiredRoles={['receptionist', 'doctor']}>
         <div className="flex items-center justify-center h-64">
           <Loader2 className="w-8 h-8 animate-spin text-primary" />
         </div>
@@ -91,7 +97,7 @@ export default function EarningsPage() {
   }
 
   return (
-    <MainLayout requiredRoles={['receptionist']}>
+    <MainLayout requiredRoles={['receptionist', 'doctor']}>
       <PageHeader 
         title="Earnings & Finance"
         description="Track hospital revenue and financial reports"
@@ -152,6 +158,17 @@ export default function EarningsPage() {
               <SelectItem value="yearly">Yearly</SelectItem>
             </SelectContent>
           </Select>
+          <Select value={typeFilter} onValueChange={(v: any) => setTypeFilter(v)}>
+            <SelectTrigger className="w-full md:w-[180px]">
+              <SelectValue placeholder="Filter by type" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Types</SelectItem>
+              <SelectItem value="consultation">Consultation</SelectItem>
+              <SelectItem value="admission">Admission</SelectItem>
+              <SelectItem value="medicine">Medicine</SelectItem>
+            </SelectContent>
+          </Select>
           <Input
             type="date"
             value={startDate}
@@ -172,9 +189,10 @@ export default function EarningsPage() {
             onClick={() => {
               setStartDate('');
               setEndDate('');
+              setTypeFilter('all');
             }}
           >
-            Clear Filter
+            Clear Filters
           </Button>
         </div>
       </div>
@@ -244,7 +262,7 @@ export default function EarningsPage() {
             </div>
             <div className="p-4 rounded-lg bg-muted">
               <p className="text-sm text-muted-foreground">Transactions</p>
-              <p className="text-xl font-semibold">{earnings?.length || 0}</p>
+              <p className="text-xl font-semibold">{filteredEarnings?.length || 0}</p>
             </div>
           </div>
         </div>
@@ -268,14 +286,14 @@ export default function EarningsPage() {
               </tr>
             </thead>
             <tbody>
-              {!earnings || earnings.length === 0 ? (
+              {!filteredEarnings || filteredEarnings.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="text-center py-8 text-muted-foreground">
                     No transactions found
                   </td>
                 </tr>
               ) : (
-                earnings.map((earning) => {
+                filteredEarnings.map((earning) => {
                   const Icon = getTypeIcon(earning.type);
                   return (
                     <tr key={earning.id}>
