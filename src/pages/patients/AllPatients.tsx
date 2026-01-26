@@ -13,9 +13,11 @@ import {
   Calendar,
   Loader2,
   ArrowLeft,
-  Download
+  Download,
+  Trash2
 } from 'lucide-react';
-import { usePatients } from '@/hooks/usePatients';
+import { usePatients, useDeletePatient } from '@/hooks/usePatients';
+import { toast } from 'sonner';
 import { downloadPatientCard } from '@/lib/patientCard';
 import { cn } from '@/lib/utils';
 import { Link } from 'react-router-dom';
@@ -32,13 +34,25 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 export default function AllPatients() {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [dateFilter, setDateFilter] = useState<string>('');
+  const [deletePatient, setDeletePatient] = useState<any>(null);
 
   const { data: patients, isLoading, error } = usePatients();
+  const deletePatientMutation = useDeletePatient();
 
   const filteredPatients = (patients || []).filter((patient: any) => {
     const matchesSearch = patient.full_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -54,6 +68,17 @@ export default function AllPatients() {
 
   const handlePrint = () => {
     window.print();
+  };
+
+  const handleDeletePatient = async () => {
+    if (!deletePatient) return;
+    try {
+      await deletePatientMutation.mutateAsync(deletePatient.id);
+      toast.success('Patient deleted successfully');
+      setDeletePatient(null);
+    } catch (error: any) {
+      toast.error('Failed to delete patient: ' + error.message);
+    }
   };
 
   if (error) {
@@ -203,6 +228,13 @@ export default function AllPatients() {
                               <Edit className="w-4 h-4" />
                               Edit Patient
                             </DropdownMenuItem>
+                            <DropdownMenuItem 
+                              className="gap-2 text-destructive focus:text-destructive"
+                              onClick={() => setDeletePatient(patient)}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                              Delete Patient
+                            </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </td>
@@ -231,6 +263,31 @@ export default function AllPatients() {
           </span>
         </div>
       </div>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={!!deletePatient} onOpenChange={() => setDeletePatient(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Patient</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete <strong>{deletePatient?.full_name}</strong> ({deletePatient?.patient_id})? 
+              This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={handleDeletePatient}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {deletePatientMutation.isPending ? (
+                <Loader2 className="w-4 h-4 animate-spin mr-2" />
+              ) : null}
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </MainLayout>
   );
 }
