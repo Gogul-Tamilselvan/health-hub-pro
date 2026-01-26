@@ -119,6 +119,7 @@ export default function BillingPage() {
     }
 
     setSelectedMedicineId('');
+    setMedicineSearch('');
     setQuantity('1');
     setSavedBillNumber(null); // Reset saved state when items change
   };
