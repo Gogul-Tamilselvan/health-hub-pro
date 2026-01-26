@@ -83,6 +83,16 @@ export default function BillingPage() {
     if (!medicine) return;
 
     // Check if medicine already in bill
+    const existingItem = billItems.find(item => item.medicine_id === selectedMedicineId);
+    const alreadyInBill = existingItem?.quantity || 0;
+    const totalRequested = alreadyInBill + qty;
+
+    // Check stock availability
+    if (totalRequested > medicine.quantity) {
+      toast.error(`Insufficient stock! Only ${medicine.quantity} available (${alreadyInBill} already in bill)`);
+      return;
+    }
+
     const existingIndex = billItems.findIndex(item => item.medicine_id === selectedMedicineId);
     
     if (existingIndex >= 0) {
