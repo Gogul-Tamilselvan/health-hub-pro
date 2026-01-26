@@ -29,21 +29,6 @@ export const InventoryPrintView = forwardRef<HTMLDivElement, InventoryPrintViewP
           </p>
         </div>
 
-        {/* Summary */}
-        <div className="grid grid-cols-3 gap-4 mb-6 text-sm">
-          <div className="p-3 border border-gray-300 rounded text-center">
-            <p className="text-2xl font-bold">{medicines.length}</p>
-            <p className="text-gray-600">Total Items</p>
-          </div>
-          <div className="p-3 border border-gray-300 rounded text-center">
-            <p className="text-2xl font-bold text-orange-600">{lowStockCount}</p>
-            <p className="text-gray-600">Low Stock</p>
-          </div>
-          <div className="p-3 border border-gray-300 rounded text-center">
-            <p className="text-2xl font-bold">₹{totalValue.toLocaleString('en-IN')}</p>
-            <p className="text-gray-600">Total Value</p>
-          </div>
-        </div>
 
         {/* Inventory Table */}
         <table className="w-full border-collapse text-sm mb-8">
