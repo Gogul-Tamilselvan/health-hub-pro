@@ -115,7 +115,7 @@ export default function Dashboard() {
           icon={Stethoscope}
           variant="default"
         />
-        {user?.role === 'admin' && (
+        {user?.role === 'receptionist' && (
           <StatCard
             title="Monthly Earnings"
             value={`$${(stats?.monthlyEarnings || 0).toLocaleString()}`}
@@ -124,7 +124,7 @@ export default function Dashboard() {
             variant="primary"
           />
         )}
-        {user?.role !== 'admin' && (
+        {user?.role === 'doctor' && (
           <StatCard
             title="Low Stock Items"
             value={stats?.lowStockMedicines || 0}
@@ -138,7 +138,7 @@ export default function Dashboard() {
       {/* Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         {/* Earnings Chart - Admin Only */}
-        {user?.role === 'admin' && (
+        {user?.role === 'receptionist' && (
           <div className="card-medical p-6">
             <div className="flex items-center justify-between mb-6">
               <div>
@@ -207,7 +207,7 @@ export default function Dashboard() {
         </div>
 
         {/* For non-admin, show quick actions */}
-        {user?.role !== 'admin' && (
+        {user?.role === 'doctor' && (
           <div className="card-medical p-6">
             <div className="flex items-center justify-between mb-6">
               <div>
@@ -290,7 +290,7 @@ export default function Dashboard() {
         </div>
 
         {/* Low Stock Medicines - Admin Only */}
-        {user?.role === 'admin' && (
+        {user?.role === 'receptionist' && (
           <div className="card-medical p-6">
             <div className="flex items-center justify-between mb-6">
               <div>
@@ -337,7 +337,7 @@ export default function Dashboard() {
         )}
 
         {/* Today's Schedule for non-admin */}
-        {user?.role !== 'admin' && (
+        {user?.role === 'doctor' && (
           <div className="card-medical p-6">
             <div className="flex items-center justify-between mb-6">
               <div>

@@ -79,7 +79,7 @@ export default function EarningsPage() {
   };
 
   return (
-    <MainLayout requiredRoles={['admin']}>
+    <MainLayout requiredRoles={['receptionist']}>
       <PageHeader 
         title="Earnings & Finance"
         description="Track hospital revenue and financial reports"

@@ -26,15 +26,13 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-  { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, roles: ['admin', 'doctor', 'receptionist'] },
-  { label: 'Patients', href: '/patients', icon: Users, roles: ['admin', 'receptionist'] },
+  { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, roles: ['doctor', 'receptionist'] },
+  { label: 'Patients', href: '/patients', icon: Users, roles: ['receptionist'] },
   { label: 'My Patients', href: '/doctor/patients', icon: Stethoscope, roles: ['doctor'] },
-  { label: 'Admit Patient', href: '/patients/new', icon: UserPlus, roles: ['admin', 'receptionist'] },
+  { label: 'Admit Patient', href: '/patients/new', icon: UserPlus, roles: ['receptionist'] },
   { label: 'Prescriptions', href: '/prescriptions', icon: FileText, roles: ['doctor'] },
-  { label: 'Medicines', href: '/medicines', icon: Pill, roles: ['admin'] },
-  { label: 'Earnings', href: '/earnings', icon: DollarSign, roles: ['admin'] },
-  { label: 'Reports', href: '/reports', icon: Activity, roles: ['admin'] },
-  { label: 'Settings', href: '/settings', icon: Settings, roles: ['admin'] },
+  { label: 'Medicines', href: '/medicines', icon: Pill, roles: ['doctor', 'receptionist'] },
+  { label: 'Earnings', href: '/earnings', icon: DollarSign, roles: ['receptionist'] },
 ];
 
 export function Sidebar() {
@@ -48,7 +46,6 @@ export function Sidebar() {
 
   const getRoleLabel = (role: string) => {
     switch (role) {
-      case 'admin': return 'Administrator';
       case 'doctor': return 'Doctor';
       case 'receptionist': return 'Receptionist';
       default: return role;

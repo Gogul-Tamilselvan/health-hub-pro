@@ -18,6 +18,7 @@ import {
 import { useMedicines, useCreateMedicine, useDeleteMedicine, useMedicineCategories } from '@/hooks/useMedicines';
 import { cn } from '@/lib/utils';
 import { Medicine } from '@/types/database';
+import { useAuth } from '@/contexts/AuthContext';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -45,6 +46,9 @@ import { UpdateStockDialog } from '@/components/inventory/UpdateStockDialog';
 import { InventoryPrintView } from '@/components/inventory/InventoryPrintView';
 
 export default function MedicinesList() {
+  const { user } = useAuth();
+  const isReceptionist = user?.role === 'receptionist';
+  
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [showAddDialog, setShowAddDialog] = useState(false);
@@ -116,22 +120,23 @@ export default function MedicinesList() {
   };
 
   return (
-    <MainLayout requiredRoles={['admin']}>
+    <MainLayout requiredRoles={['doctor', 'receptionist']}>
       <PageHeader 
         title="Medicine Inventory"
-        description="Manage hospital medicine stock and supplies"
+        description={isReceptionist ? "Manage hospital medicine stock and supplies" : "View hospital medicine inventory"}
       >
         <Button variant="outline" onClick={handlePrint} className="gap-2 no-print">
           <Printer className="w-4 h-4" />
           Print
         </Button>
-        <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
-          <DialogTrigger asChild>
-            <Button className="gap-2 btn-medical">
-              <Plus className="w-4 h-4" />
-              Add Medicine
-            </Button>
-          </DialogTrigger>
+        {isReceptionist && (
+          <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
+            <DialogTrigger asChild>
+              <Button className="gap-2 btn-medical">
+                <Plus className="w-4 h-4" />
+                Add Medicine
+              </Button>
+            </DialogTrigger>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
               <DialogTitle>Add New Medicine</DialogTitle>
@@ -221,6 +226,7 @@ export default function MedicinesList() {
             </form>
           </DialogContent>
         </Dialog>
+        )}
       </PageHeader>
 
       {/* Alert Banner */}
@@ -319,7 +325,7 @@ export default function MedicinesList() {
                   <th>Total Value</th>
                   <th>Expiry Date</th>
                   <th>Status</th>
-                  <th className="no-print">Actions</th>
+                  {isReceptionist && <th className="no-print">Actions</th>}
                 </tr>
               </thead>
               <tbody>
@@ -382,35 +388,37 @@ export default function MedicinesList() {
                             </span>
                           )}
                         </td>
-                        <td className="no-print">
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="icon" className="h-8 w-8">
-                                <MoreVertical className="w-4 h-4" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                              <DropdownMenuItem className="gap-2">
-                                <Edit className="w-4 h-4" />
-                                Edit
-                              </DropdownMenuItem>
-                              <DropdownMenuItem 
-                                className="gap-2"
-                                onClick={() => setStockDialogMedicine(medicine)}
-                              >
-                                <Package className="w-4 h-4" />
-                                Update Stock
-                              </DropdownMenuItem>
-                              <DropdownMenuItem 
-                                className="gap-2 text-destructive"
-                                onClick={() => handleDelete(medicine.id)}
-                              >
-                                <Trash2 className="w-4 h-4" />
-                                Delete
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </td>
+                        {isReceptionist && (
+                          <td className="no-print">
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="icon" className="h-8 w-8">
+                                  <MoreVertical className="w-4 h-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuItem className="gap-2">
+                                  <Edit className="w-4 h-4" />
+                                  Edit
+                                </DropdownMenuItem>
+                                <DropdownMenuItem 
+                                  className="gap-2"
+                                  onClick={() => setStockDialogMedicine(medicine)}
+                                >
+                                  <Package className="w-4 h-4" />
+                                  Update Stock
+                                </DropdownMenuItem>
+                                <DropdownMenuItem 
+                                  className="gap-2 text-destructive"
+                                  onClick={() => handleDelete(medicine.id)}
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                  Delete
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </td>
+                        )}
                       </tr>
                     );
                   })
