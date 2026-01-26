@@ -48,6 +48,7 @@ export default function BillingPage() {
   const [patientSearch, setPatientSearch] = useState('');
   const [billItems, setBillItems] = useState<BillItem[]>([]);
   const [selectedMedicineId, setSelectedMedicineId] = useState('');
+  const [medicineSearch, setMedicineSearch] = useState('');
   const [quantity, setQuantity] = useState('1');
   const [isSaving, setIsSaving] = useState(false);
   const [savedBillNumber, setSavedBillNumber] = useState<string | null>(null);
@@ -63,6 +64,11 @@ export default function BillingPage() {
   const filteredPatients = todayPatients.filter((p: any) => 
     p.full_name.toLowerCase().includes(patientSearch.toLowerCase()) ||
     p.patient_id.toLowerCase().includes(patientSearch.toLowerCase())
+  );
+
+  // Filter medicines based on search
+  const filteredMedicines = (medicines || []).filter((m: any) =>
+    m.name.toLowerCase().includes(medicineSearch.toLowerCase())
   );
 
   const selectedPatient = todayPatients.find((p: any) => p.id === selectedPatientId);
@@ -513,26 +519,44 @@ export default function BillingPage() {
               </h3>
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label>Medicine</Label>
+                  <Label>Search Medicine</Label>
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                    <Input
+                      placeholder="Type to search medicine..."
+                      value={medicineSearch}
+                      onChange={(e) => setMedicineSearch(e.target.value)}
+                      className="pl-9"
+                    />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label>Select Medicine</Label>
                   <Select value={selectedMedicineId} onValueChange={setSelectedMedicineId}>
                     <SelectTrigger>
                       <SelectValue placeholder="Select medicine" />
                     </SelectTrigger>
                     <SelectContent>
-                      {medicines?.map((medicine: any) => (
-                        <SelectItem 
-                          key={medicine.id} 
-                          value={medicine.id}
-                          disabled={medicine.quantity === 0}
-                        >
-                          <div className="flex items-center justify-between w-full gap-2">
-                            <span>{medicine.name} - {formatCurrency(medicine.price_per_unit)}</span>
-                            <span className={medicine.quantity <= (medicine.low_stock_threshold || 10) ? 'text-destructive font-medium' : 'text-muted-foreground'}>
-                              ({medicine.quantity} in stock)
-                            </span>
-                          </div>
-                        </SelectItem>
-                      ))}
+                      {filteredMedicines.length === 0 ? (
+                        <div className="px-3 py-2 text-sm text-muted-foreground">
+                          No medicines found
+                        </div>
+                      ) : (
+                        filteredMedicines.map((medicine: any) => (
+                          <SelectItem 
+                            key={medicine.id} 
+                            value={medicine.id}
+                            disabled={medicine.quantity === 0}
+                          >
+                            <div className="flex items-center justify-between w-full gap-2">
+                              <span>{medicine.name} - {formatCurrency(medicine.price_per_unit)}</span>
+                              <span className={medicine.quantity <= (medicine.low_stock_threshold || 10) ? 'text-destructive font-medium' : 'text-muted-foreground'}>
+                                ({medicine.quantity} in stock)
+                              </span>
+                            </div>
+                          </SelectItem>
+                        ))
+                      )}
                     </SelectContent>
                   </Select>
                 </div>
