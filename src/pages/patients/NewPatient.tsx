@@ -47,7 +47,7 @@ export default function NewPatient() {
         full_name: formData.full_name,
         age: formData.age ? parseInt(formData.age) : 0,
         gender: formData.gender as Gender,
-        phone: formData.phone,
+        phone: formData.phone || '-',
         health_problem: formData.health_problem || '-',
       });
 
@@ -127,14 +127,13 @@ export default function NewPatient() {
 
               {/* Phone */}
               <div className="md:col-span-2 space-y-2">
-                <Label htmlFor="phone">Phone Number *</Label>
+                <Label htmlFor="phone">Phone Number</Label>
                 <Input
                   id="phone"
                   type="tel"
                   value={formData.phone}
                   onChange={(e) => handleChange('phone', e.target.value)}
-                  placeholder="+91 98765 43210"
-                  required
+                  placeholder="+91 98765 43210 (optional)"
                 />
               </div>
 
