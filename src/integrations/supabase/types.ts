@@ -201,12 +201,14 @@ export type Database = {
           admission_date: string | null
           age: number
           assigned_doctor_id: string | null
+          consultation_fee: number | null
           created_at: string | null
           discharge_date: string | null
           full_name: string
           gender: Database["public"]["Enums"]["gender"]
           health_problem: string
           id: string
+          is_paid: boolean | null
           patient_id: string
           phone: string
           status: Database["public"]["Enums"]["patient_status"] | null
@@ -217,12 +219,14 @@ export type Database = {
           admission_date?: string | null
           age: number
           assigned_doctor_id?: string | null
+          consultation_fee?: number | null
           created_at?: string | null
           discharge_date?: string | null
           full_name: string
           gender: Database["public"]["Enums"]["gender"]
           health_problem: string
           id?: string
+          is_paid?: boolean | null
           patient_id: string
           phone: string
           status?: Database["public"]["Enums"]["patient_status"] | null
@@ -233,12 +237,14 @@ export type Database = {
           admission_date?: string | null
           age?: number
           assigned_doctor_id?: string | null
+          consultation_fee?: number | null
           created_at?: string | null
           discharge_date?: string | null
           full_name?: string
           gender?: Database["public"]["Enums"]["gender"]
           health_problem?: string
           id?: string
+          is_paid?: boolean | null
           patient_id?: string
           phone?: string
           status?: Database["public"]["Enums"]["patient_status"] | null
