@@ -16,7 +16,7 @@ import {
   CheckCircle,
   Loader2,
   Download,
-  X
+  Ticket
 } from 'lucide-react';
 import { usePatients, useMarkAttended, useUpdatePatient } from '@/hooks/usePatients';
 import { cn } from '@/lib/utils';
@@ -41,7 +41,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { toast } from 'sonner';
-import { downloadPatientCard } from '@/lib/patientCard';
+import { downloadPatientCard, printTokenTicket } from '@/lib/patientCard';
 
 export default function PatientsList() {
   const [searchQuery, setSearchQuery] = useState('');
@@ -255,6 +255,16 @@ export default function PatientsList() {
                                 Mark as Attended
                               </DropdownMenuItem>
                             )}
+                            <DropdownMenuItem 
+                              className="gap-2"
+                              onClick={() => printTokenTicket({
+                                ...patient,
+                                token_number: getTokenNumber(patient.id)
+                              })}
+                            >
+                              <Ticket className="w-4 h-4" />
+                              Print Token
+                            </DropdownMenuItem>
                             <DropdownMenuItem 
                               className="gap-2"
                               onClick={() => downloadPatientCard({

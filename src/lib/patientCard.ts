@@ -160,3 +160,110 @@ export function downloadPatientCard(patient: PatientCardData) {
     };
   }
 }
+
+export function printTokenTicket(patient: PatientCardData) {
+  const ticketHTML = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="UTF-8">
+      <title>Token #${patient.token_number}</title>
+      <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        @page { 
+          size: 80mm 120mm; 
+          margin: 0; 
+        }
+        body { 
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+          background: white;
+          width: 80mm;
+          min-height: 120mm;
+          margin: 0 auto;
+          padding: 8mm;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+        }
+        .ticket {
+          width: 100%;
+          text-align: center;
+          border: 2px dashed #10b981;
+          border-radius: 8px;
+          padding: 15px 10px;
+        }
+        .hospital-name {
+          font-size: 14px;
+          font-weight: bold;
+          color: #10b981;
+          margin-bottom: 5px;
+        }
+        .ticket-label {
+          font-size: 10px;
+          color: #6b7280;
+          text-transform: uppercase;
+          letter-spacing: 1px;
+          margin-bottom: 10px;
+        }
+        .token-number {
+          font-size: 72px;
+          font-weight: bold;
+          color: #1f2937;
+          line-height: 1;
+          margin: 10px 0;
+        }
+        .patient-name {
+          font-size: 14px;
+          font-weight: 600;
+          color: #374151;
+          margin: 10px 0 5px;
+          max-width: 100%;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+        .date-time {
+          font-size: 11px;
+          color: #6b7280;
+          margin-top: 10px;
+          padding-top: 10px;
+          border-top: 1px dashed #d1d5db;
+        }
+        .instruction {
+          font-size: 9px;
+          color: #9ca3af;
+          margin-top: 10px;
+          font-style: italic;
+        }
+      </style>
+    </head>
+    <body>
+      <div class="ticket">
+        <div class="hospital-name">MediCare Hospital</div>
+        <div class="ticket-label">Token Number</div>
+        <div class="token-number">${patient.token_number || '-'}</div>
+        <div class="patient-name">${patient.full_name}</div>
+        <div class="date-time">
+          ${new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+          &nbsp;•&nbsp;
+          ${new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
+        </div>
+        <div class="instruction">Please wait for your number to be called</div>
+      </div>
+      <script>window.onload = function() { window.print(); }</script>
+    </body>
+    </html>
+  `;
+
+  const blob = new Blob([ticketHTML], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  
+  const printWindow = window.open(url, '_blank', 'width=350,height=500');
+  
+  if (printWindow) {
+    printWindow.onafterprint = () => {
+      printWindow.close();
+      URL.revokeObjectURL(url);
+    };
+  }
+}
