@@ -45,10 +45,10 @@ export default function NewPatient() {
     try {
       await createPatient.mutateAsync({
         full_name: formData.full_name,
-        age: parseInt(formData.age),
+        age: formData.age ? parseInt(formData.age) : 0,
         gender: formData.gender as Gender,
         phone: formData.phone,
-        health_problem: formData.health_problem,
+        health_problem: formData.health_problem || '-',
       });
 
       toast.success('Patient added successfully!');
@@ -98,7 +98,7 @@ export default function NewPatient() {
 
               {/* Age */}
               <div className="space-y-2">
-                <Label htmlFor="age">Age *</Label>
+                <Label htmlFor="age">Age</Label>
                 <Input
                   id="age"
                   type="number"
@@ -106,8 +106,7 @@ export default function NewPatient() {
                   max="150"
                   value={formData.age}
                   onChange={(e) => handleChange('age', e.target.value)}
-                  placeholder="Enter age"
-                  required
+                  placeholder="Enter age (optional)"
                 />
               </div>
 
@@ -141,14 +140,13 @@ export default function NewPatient() {
 
               {/* Health Problem */}
               <div className="md:col-span-2 space-y-2">
-                <Label htmlFor="health_problem">Health Problem / Reason for Visit *</Label>
+                <Label htmlFor="health_problem">Health Problem / Reason for Visit</Label>
                 <Textarea
                   id="health_problem"
                   value={formData.health_problem}
                   onChange={(e) => handleChange('health_problem', e.target.value)}
-                  placeholder="Describe the patient's health problem or reason for visit..."
+                  placeholder="Describe the patient's health problem (optional)"
                   rows={3}
-                  required
                 />
               </div>
             </div>
