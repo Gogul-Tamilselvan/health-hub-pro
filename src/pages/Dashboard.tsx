@@ -12,7 +12,9 @@ import {
   TrendingUp,
   Calendar
 } from 'lucide-react';
-import { getDashboardStats, getEarningsChartData, getPatientTrendData, mockPatients, mockMedicines } from '@/data/mockData';
+import { useDashboardStats } from '@/hooks/useDashboardStats';
+import { usePatients } from '@/hooks/usePatients';
+import { useLowStockMedicines } from '@/hooks/useMedicines';
 import { 
   AreaChart, 
   Area, 
@@ -26,15 +28,35 @@ import {
   Legend
 } from 'recharts';
 import { cn } from '@/lib/utils';
+import { Link } from 'react-router-dom';
 
 export default function Dashboard() {
   const { user } = useAuth();
-  const stats = getDashboardStats();
-  const earningsData = getEarningsChartData();
-  const patientTrend = getPatientTrendData();
+  const { data: stats, isLoading: statsLoading } = useDashboardStats();
+  const { data: patients, isLoading: patientsLoading } = usePatients();
+  const { data: lowStockMedicines } = useLowStockMedicines();
 
-  const recentPatients = mockPatients.slice(0, 5);
-  const lowStockMedicines = mockMedicines.filter(m => m.quantity <= m.lowStockThreshold);
+  const recentPatients = patients?.slice(0, 5) || [];
+
+  // Mock chart data - in production, fetch from API
+  const earningsData = [
+    { month: 'Jan', consultation: 4000, admission: 6000, medicine: 1500 },
+    { month: 'Feb', consultation: 4500, admission: 5500, medicine: 1800 },
+    { month: 'Mar', consultation: 5000, admission: 7000, medicine: 2000 },
+    { month: 'Apr', consultation: 4800, admission: 6500, medicine: 1700 },
+    { month: 'May', consultation: 5200, admission: 7500, medicine: 2200 },
+    { month: 'Jun', consultation: 5500, admission: 8000, medicine: 2500 },
+  ];
+
+  const patientTrend = [
+    { day: 'Mon', admissions: 5, discharges: 3 },
+    { day: 'Tue', admissions: 7, discharges: 4 },
+    { day: 'Wed', admissions: 4, discharges: 6 },
+    { day: 'Thu', admissions: 8, discharges: 5 },
+    { day: 'Fri', admissions: 6, discharges: 4 },
+    { day: 'Sat', admissions: 3, discharges: 2 },
+    { day: 'Sun', admissions: 2, discharges: 3 },
+  ];
 
   const getGreeting = () => {
     const hour = new Date().getHours();
@@ -42,6 +64,16 @@ export default function Dashboard() {
     if (hour < 18) return 'Good afternoon';
     return 'Good evening';
   };
+
+  if (statsLoading) {
+    return (
+      <MainLayout>
+        <div className="flex items-center justify-center h-64">
+          <div className="animate-pulse text-muted-foreground">Loading dashboard...</div>
+        </div>
+      </MainLayout>
+    );
+  }
 
   return (
     <MainLayout>
@@ -64,41 +96,39 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <StatCard
           title="Total Patients"
-          value={stats.totalPatients}
-          subtitle={`${stats.admittedPatients} currently admitted`}
+          value={stats?.totalPatients || 0}
+          subtitle={`${stats?.admittedPatients || 0} currently admitted`}
           icon={Users}
           variant="primary"
-          trend={{ value: 12, isPositive: true }}
         />
         <StatCard
           title="Today's Admissions"
-          value={stats.todayAdmissions}
+          value={stats?.todayAdmissions || 0}
           subtitle="New patients today"
           icon={UserPlus}
           variant="success"
         />
         <StatCard
           title="Active Doctors"
-          value={stats.activeDoctors}
-          subtitle="On duty today"
+          value={stats?.activeDoctors || 0}
+          subtitle="On duty"
           icon={Stethoscope}
           variant="default"
         />
         {user?.role === 'admin' && (
           <StatCard
             title="Monthly Earnings"
-            value={`$${stats.monthlyEarnings.toLocaleString()}`}
-            subtitle={`Total: $${stats.totalEarnings.toLocaleString()}`}
+            value={`$${(stats?.monthlyEarnings || 0).toLocaleString()}`}
+            subtitle={`Total: $${(stats?.totalEarnings || 0).toLocaleString()}`}
             icon={DollarSign}
             variant="primary"
-            trend={{ value: 8, isPositive: true }}
           />
         )}
         {user?.role !== 'admin' && (
           <StatCard
-            title="Pending Tasks"
-            value={5}
-            subtitle="Requires attention"
+            title="Low Stock Items"
+            value={stats?.lowStockMedicines || 0}
+            subtitle="Needs attention"
             icon={AlertTriangle}
             variant="warning"
           />
@@ -176,7 +206,7 @@ export default function Dashboard() {
           </ResponsiveContainer>
         </div>
 
-        {/* For non-admin, show an additional card */}
+        {/* For non-admin, show quick actions */}
         {user?.role !== 'admin' && (
           <div className="card-medical p-6">
             <div className="flex items-center justify-between mb-6">
@@ -187,18 +217,19 @@ export default function Dashboard() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               {[
-                { icon: UserPlus, label: 'New Patient', color: 'primary' },
-                { icon: Stethoscope, label: 'Consultation', color: 'success' },
-                { icon: Pill, label: 'Prescription', color: 'warning' },
-                { icon: Users, label: 'View Patients', color: 'default' },
+                { icon: UserPlus, label: 'New Patient', href: '/patients/new' },
+                { icon: Stethoscope, label: 'My Patients', href: '/doctor/patients' },
+                { icon: Pill, label: 'Medicines', href: '/medicines' },
+                { icon: Users, label: 'View All', href: '/patients' },
               ].map((action, i) => (
-                <button 
+                <Link 
                   key={i}
+                  to={action.href}
                   className="flex flex-col items-center gap-3 p-4 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 transition-all"
                 >
                   <action.icon className="w-6 h-6 text-primary" />
                   <span className="text-sm font-medium text-foreground">{action.label}</span>
-                </button>
+                </Link>
               ))}
             </div>
           </div>
@@ -214,39 +245,48 @@ export default function Dashboard() {
               <h3 className="text-lg font-semibold text-foreground">Recent Patients</h3>
               <p className="text-sm text-muted-foreground">Latest admissions</p>
             </div>
-            <a href="/patients" className="text-sm text-primary hover:underline">View all</a>
+            <Link to="/patients" className="text-sm text-primary hover:underline">View all</Link>
           </div>
-          <div className="space-y-4">
-            {recentPatients.map((patient) => (
-              <div 
-                key={patient.id} 
-                className="flex items-center justify-between p-3 rounded-lg hover:bg-muted/50 transition-colors"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-semibold">
-                    {patient.fullName.charAt(0)}
+          {patientsLoading ? (
+            <div className="text-center py-8 text-muted-foreground">Loading...</div>
+          ) : recentPatients.length === 0 ? (
+            <div className="text-center py-8 text-muted-foreground">
+              <Users className="w-12 h-12 mx-auto mb-3 opacity-50" />
+              <p>No patients yet</p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {recentPatients.map((patient: any) => (
+                <div 
+                  key={patient.id} 
+                  className="flex items-center justify-between p-3 rounded-lg hover:bg-muted/50 transition-colors"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-semibold">
+                      {patient.full_name.charAt(0)}
+                    </div>
+                    <div>
+                      <p className="font-medium text-foreground">{patient.full_name}</p>
+                      <p className="text-sm text-muted-foreground">{patient.patient_id}</p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="font-medium text-foreground">{patient.fullName}</p>
-                    <p className="text-sm text-muted-foreground">{patient.patientId}</p>
+                  <div className="text-right">
+                    <span className={cn(
+                      "badge-status",
+                      patient.status === 'admitted' && "badge-admitted",
+                      patient.status === 'discharged' && "badge-discharged",
+                      patient.status === 'critical' && "badge-critical"
+                    )}>
+                      {patient.status}
+                    </span>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {patient.assignedDoctorName}
+                    </p>
                   </div>
                 </div>
-                <div className="text-right">
-                  <span className={cn(
-                    "badge-status",
-                    patient.status === 'admitted' && "badge-admitted",
-                    patient.status === 'discharged' && "badge-discharged",
-                    patient.status === 'critical' && "badge-critical"
-                  )}>
-                    {patient.status}
-                  </span>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {patient.assignedDoctorName}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Low Stock Medicines - Admin Only */}
@@ -258,13 +298,13 @@ export default function Dashboard() {
                 <p className="text-sm text-muted-foreground">Medicines needing restock</p>
               </div>
               <div className="flex items-center gap-2">
-                {lowStockMedicines.length > 0 && (
+                {(lowStockMedicines?.length || 0) > 0 && (
                   <span className="w-2 h-2 rounded-full bg-destructive animate-pulse" />
                 )}
-                <a href="/medicines" className="text-sm text-primary hover:underline">View all</a>
+                <Link to="/medicines" className="text-sm text-primary hover:underline">View all</Link>
               </div>
             </div>
-            {lowStockMedicines.length === 0 ? (
+            {!lowStockMedicines || lowStockMedicines.length === 0 ? (
               <div className="text-center py-8 text-muted-foreground">
                 <Pill className="w-12 h-12 mx-auto mb-3 opacity-50" />
                 <p>All medicines are well stocked</p>
@@ -287,7 +327,7 @@ export default function Dashboard() {
                     </div>
                     <div className="text-right">
                       <p className="text-destructive font-semibold">{medicine.quantity} left</p>
-                      <p className="text-xs text-muted-foreground">Min: {medicine.lowStockThreshold}</p>
+                      <p className="text-xs text-muted-foreground">Min: {medicine.low_stock_threshold}</p>
                     </div>
                   </div>
                 ))}
@@ -296,7 +336,7 @@ export default function Dashboard() {
           </div>
         )}
 
-        {/* For non-admin, show different content */}
+        {/* Today's Schedule for non-admin */}
         {user?.role !== 'admin' && (
           <div className="card-medical p-6">
             <div className="flex items-center justify-between mb-6">
@@ -305,25 +345,9 @@ export default function Dashboard() {
                 <p className="text-sm text-muted-foreground">Your appointments</p>
               </div>
             </div>
-            <div className="space-y-4">
-              {[
-                { time: '09:00 AM', patient: 'James Wilson', type: 'Follow-up' },
-                { time: '10:30 AM', patient: 'Sarah Johnson', type: 'Consultation' },
-                { time: '02:00 PM', patient: 'Robert Davis', type: 'Check-up' },
-              ].map((appt, i) => (
-                <div 
-                  key={i}
-                  className="flex items-center gap-4 p-3 rounded-lg border border-border hover:border-primary/50 transition-colors"
-                >
-                  <div className="text-center min-w-[60px]">
-                    <p className="text-sm font-medium text-primary">{appt.time}</p>
-                  </div>
-                  <div className="flex-1">
-                    <p className="font-medium text-foreground">{appt.patient}</p>
-                    <p className="text-sm text-muted-foreground">{appt.type}</p>
-                  </div>
-                </div>
-              ))}
+            <div className="text-center py-8 text-muted-foreground">
+              <Calendar className="w-12 h-12 mx-auto mb-3 opacity-50" />
+              <p>No appointments scheduled</p>
             </div>
           </div>
         )}

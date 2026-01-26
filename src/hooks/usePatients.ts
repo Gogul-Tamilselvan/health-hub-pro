@@ -1,0 +1,152 @@
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import type { Patient, PatientStatus, Gender } from '@/types/database';
+
+export interface PatientWithDoctor extends Patient {
+  assignedDoctorName: string;
+}
+
+export function usePatients() {
+  return useQuery({
+    queryKey: ['patients'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('patients')
+        .select(`
+          *,
+          doctors (
+            id,
+            specialization,
+            user_id
+          )
+        `)
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+
+      const doctorIds = [...new Set(data?.map((p: any) => p.doctors?.user_id).filter(Boolean))];
+      
+      let doctorProfiles: Record<string, string> = {};
+      if (doctorIds.length > 0) {
+        const { data: profiles } = await supabase
+          .from('profiles')
+          .select('id, full_name')
+          .in('id', doctorIds);
+        
+        profiles?.forEach((p: any) => {
+          doctorProfiles[p.id] = p.full_name;
+        });
+      }
+
+      return data?.map((patient: any) => ({
+        ...patient,
+        assignedDoctorName: patient.doctors?.user_id 
+          ? doctorProfiles[patient.doctors.user_id] || 'Unknown'
+          : 'Unknown',
+      })) || [];
+    },
+  });
+}
+
+export function useDoctorPatients(doctorUserId: string) {
+  return useQuery({
+    queryKey: ['doctor-patients', doctorUserId],
+    queryFn: async () => {
+      const { data: doctor } = await supabase
+        .from('doctors')
+        .select('id')
+        .eq('user_id', doctorUserId)
+        .maybeSingle();
+
+      if (!doctor) return [];
+
+      const { data, error } = await supabase
+        .from('patients')
+        .select('*')
+        .eq('assigned_doctor_id', doctor.id)
+        .neq('status', 'discharged')
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+      return data || [];
+    },
+    enabled: !!doctorUserId,
+  });
+}
+
+export function useCreatePatient() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (patient: Omit<Patient, 'id' | 'patient_id' | 'created_at' | 'updated_at' | 'admission_date' | 'discharge_date' | 'status'> & { status?: PatientStatus }) => {
+      const { data: patientId, error: idError } = await supabase
+        .rpc('generate_patient_id');
+
+      if (idError) throw idError;
+
+      const { data, error } = await supabase
+        .from('patients')
+        .insert({
+          ...patient,
+          patient_id: patientId,
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['patients'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard-stats'] });
+    },
+  });
+}
+
+export function useUpdatePatient() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ id, ...updates }: Partial<Patient> & { id: string }) => {
+      const { data, error } = await supabase
+        .from('patients')
+        .update(updates)
+        .eq('id', id)
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['patients'] });
+      queryClient.invalidateQueries({ queryKey: ['doctor-patients'] });
+    },
+  });
+}
+
+export function useDischargePatient() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (patientId: string) => {
+      const { data, error } = await supabase
+        .from('patients')
+        .update({
+          status: 'discharged' as PatientStatus,
+          discharge_date: new Date().toISOString().split('T')[0],
+        })
+        .eq('id', patientId)
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['patients'] });
+      queryClient.invalidateQueries({ queryKey: ['doctor-patients'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard-stats'] });
+    },
+  });
+}

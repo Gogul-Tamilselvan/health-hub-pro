@@ -13,25 +13,26 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { ArrowLeft, Save, UserPlus } from 'lucide-react';
-import { mockDoctors, generatePatientId, mockPatients } from '@/data/mockData';
+import { ArrowLeft, Save, UserPlus, Loader2 } from 'lucide-react';
+import { useDoctors } from '@/hooks/useDoctors';
+import { useCreatePatient } from '@/hooks/usePatients';
 import { toast } from 'sonner';
+import type { Gender } from '@/types/database';
 
 export default function NewPatient() {
   const navigate = useNavigate();
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { data: doctors, isLoading: doctorsLoading } = useDoctors();
+  const createPatient = useCreatePatient();
   
   const [formData, setFormData] = useState({
-    fullName: '',
+    full_name: '',
     age: '',
-    gender: '',
+    gender: '' as Gender | '',
     phone: '',
     address: '',
-    healthProblem: '',
-    assignedDoctorId: '',
+    health_problem: '',
+    assigned_doctor_id: '',
   });
-
-  const patientId = generatePatientId(mockPatients.length + 1);
 
   const handleChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -39,17 +40,28 @@ export default function NewPatient() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
 
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1000));
+    if (!formData.gender || !formData.assigned_doctor_id) {
+      toast.error('Please fill in all required fields');
+      return;
+    }
 
-    toast.success('Patient admitted successfully!', {
-      description: `Patient ID: ${patientId}`,
-    });
+    try {
+      await createPatient.mutateAsync({
+        full_name: formData.full_name,
+        age: parseInt(formData.age),
+        gender: formData.gender as Gender,
+        phone: formData.phone,
+        address: formData.address,
+        health_problem: formData.health_problem,
+        assigned_doctor_id: formData.assigned_doctor_id,
+      });
 
-    setIsSubmitting(false);
-    navigate('/patients');
+      toast.success('Patient admitted successfully!');
+      navigate('/patients');
+    } catch (error: any) {
+      toast.error('Failed to admit patient: ' + error.message);
+    }
   };
 
   return (
@@ -66,26 +78,26 @@ export default function NewPatient() {
 
       <div className="max-w-3xl">
         <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Patient ID */}
+          {/* Patient Info */}
           <div className="card-medical p-6">
             <div className="flex items-center gap-4 mb-6">
               <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
                 <UserPlus className="w-6 h-6 text-primary" />
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">Auto-generated Patient ID</p>
-                <p className="text-2xl font-bold text-primary font-mono">{patientId}</p>
+                <p className="text-sm text-muted-foreground">New Patient Admission</p>
+                <p className="text-lg font-semibold text-foreground">Patient ID will be auto-generated</p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Full Name */}
               <div className="md:col-span-2 space-y-2">
-                <Label htmlFor="fullName">Full Name *</Label>
+                <Label htmlFor="full_name">Full Name *</Label>
                 <Input
-                  id="fullName"
-                  value={formData.fullName}
-                  onChange={(e) => handleChange('fullName', e.target.value)}
+                  id="full_name"
+                  value={formData.full_name}
+                  onChange={(e) => handleChange('full_name', e.target.value)}
                   placeholder="Enter patient's full name"
                   required
                 />
@@ -138,20 +150,24 @@ export default function NewPatient() {
               <div className="space-y-2">
                 <Label htmlFor="doctor">Assigned Doctor *</Label>
                 <Select 
-                  value={formData.assignedDoctorId} 
-                  onValueChange={(v) => handleChange('assignedDoctorId', v)}
+                  value={formData.assigned_doctor_id} 
+                  onValueChange={(v) => handleChange('assigned_doctor_id', v)}
+                  disabled={doctorsLoading}
                 >
                   <SelectTrigger id="doctor">
-                    <SelectValue placeholder="Select doctor" />
+                    <SelectValue placeholder={doctorsLoading ? "Loading..." : "Select doctor"} />
                   </SelectTrigger>
                   <SelectContent>
-                    {mockDoctors.map((doctor) => (
+                    {doctors?.map((doctor) => (
                       <SelectItem key={doctor.id} value={doctor.id}>
-                        {doctor.name} - {doctor.specialization}
+                        {doctor.full_name} - {doctor.specialization}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
+                {doctors?.length === 0 && (
+                  <p className="text-sm text-destructive">No doctors available. Please add doctors first.</p>
+                )}
               </div>
 
               {/* Address */}
@@ -168,11 +184,11 @@ export default function NewPatient() {
 
               {/* Health Problem */}
               <div className="md:col-span-2 space-y-2">
-                <Label htmlFor="healthProblem">Health Problem / Symptoms *</Label>
+                <Label htmlFor="health_problem">Health Problem / Symptoms *</Label>
                 <Textarea
-                  id="healthProblem"
-                  value={formData.healthProblem}
-                  onChange={(e) => handleChange('healthProblem', e.target.value)}
+                  id="health_problem"
+                  value={formData.health_problem}
+                  onChange={(e) => handleChange('health_problem', e.target.value)}
                   placeholder="Describe the patient's health problem or symptoms..."
                   rows={4}
                   required
@@ -186,10 +202,14 @@ export default function NewPatient() {
             <Button type="button" variant="outline" onClick={() => navigate('/patients')}>
               Cancel
             </Button>
-            <Button type="submit" className="btn-medical gap-2" disabled={isSubmitting}>
-              {isSubmitting ? (
+            <Button 
+              type="submit" 
+              className="btn-medical gap-2" 
+              disabled={createPatient.isPending || doctors?.length === 0}
+            >
+              {createPatient.isPending ? (
                 <>
-                  <span className="w-4 h-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
+                  <Loader2 className="w-4 h-4 animate-spin" />
                   Admitting...
                 </>
               ) : (
