@@ -216,89 +216,110 @@ export default function BillingPage() {
         <title>Bill - ${displayBillNumber}</title>
         <style>
           * { margin: 0; padding: 0; box-sizing: border-box; }
-          @page { size: 80mm auto; margin: 0; }
+          @page { size: A4; margin: 15mm; }
+          @media print {
+            body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+          }
           body { 
             font-family: Arial, sans-serif;
-            width: 80mm;
-            padding: 3mm;
+            width: 100%;
+            max-width: 210mm;
+            padding: 0;
             margin: 0 auto;
-            font-size: 10px;
+            font-size: 12pt;
+            line-height: 1.5;
           }
           .letterhead {
-            border: 2px solid #1a365d;
-            border-radius: 4px;
-            padding: 6px 8px;
-            margin-bottom: 8px;
+            border: 3px solid #1a365d;
+            border-radius: 8px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
           }
           .main-title {
             background: #1a365d;
             color: white;
             text-align: center;
-            padding: 4px 8px;
-            border-radius: 12px;
-            font-size: 9px;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 14pt;
             font-weight: bold;
-            margin-bottom: 6px;
+            margin-bottom: 15px;
           }
           .header-content {
             display: flex;
             justify-content: space-between;
-            font-size: 8px;
-            line-height: 1.4;
+            font-size: 11pt;
+            line-height: 1.6;
           }
           .header-left { text-align: left; }
           .header-right { text-align: right; }
-          .doctor-name { font-weight: bold; font-size: 9px; }
+          .doctor-name { font-weight: bold; font-size: 12pt; }
           .header-divider {
-            border-top: 2px solid #1a365d;
-            margin-top: 6px;
+            border-top: 3px solid #1a365d;
+            margin-top: 15px;
           }
           .bill-info {
             display: flex;
             justify-content: space-between;
-            padding: 4px 0;
-            font-size: 9px;
+            padding: 10px 0 0;
+            font-size: 11pt;
           }
           .patient-info { 
-            margin: 6px 0; 
-            font-size: 9px; 
-            padding-bottom: 6px;
-            border-bottom: 1px dashed #000; 
+            margin: 15px 0; 
+            font-size: 11pt; 
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 6px;
           }
-          .patient-info div { margin: 2px 0; }
-          .items-header { 
-            display: flex; 
-            font-size: 9px; 
-            font-weight: bold; 
-            border-bottom: 1px solid #000; 
-            padding: 4px 0; 
-            background: #f0f0f0;
+          .patient-info div { margin: 5px 0; }
+          .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
           }
-          .items-header span:nth-child(1) { flex: 2; }
-          .items-header span:nth-child(2) { flex: 1; text-align: center; }
-          .items-header span:nth-child(3) { flex: 1; text-align: right; }
-          .items-header span:nth-child(4) { flex: 1; text-align: right; }
-          .item { display: flex; font-size: 9px; padding: 3px 0; border-bottom: 1px dotted #ccc; }
-          .item span:nth-child(1) { flex: 2; }
-          .item span:nth-child(2) { flex: 1; text-align: center; }
-          .item span:nth-child(3) { flex: 1; text-align: right; }
-          .item span:nth-child(4) { flex: 1; text-align: right; }
-          .total { 
-            margin-top: 8px; 
-            padding-top: 6px; 
-            border-top: 2px solid #000; 
-            font-size: 12px; 
+          .items-table th {
+            background: #1a365d;
+            color: white;
+            padding: 12px 15px;
+            text-align: left;
+            font-size: 11pt;
+          }
+          .items-table th:nth-child(2),
+          .items-table th:nth-child(3),
+          .items-table th:nth-child(4) {
+            text-align: right;
+          }
+          .items-table td {
+            padding: 10px 15px;
+            border-bottom: 1px solid #ddd;
+            font-size: 11pt;
+          }
+          .items-table td:nth-child(2),
+          .items-table td:nth-child(3),
+          .items-table td:nth-child(4) {
+            text-align: right;
+          }
+          .items-table tr:nth-child(even) {
+            background: #f8f9fa;
+          }
+          .total-section { 
+            margin-top: 20px; 
+            padding: 15px 20px; 
+            background: #1a365d;
+            color: white;
+            border-radius: 6px;
+            font-size: 14pt; 
             font-weight: bold; 
             display: flex; 
             justify-content: space-between; 
           }
           .footer { 
-            margin-top: 10px; 
+            margin-top: 40px; 
             text-align: center; 
-            font-size: 8px; 
+            font-size: 10pt; 
             color: #666; 
-            border-top: 1px dashed #000; 
-            padding-top: 6px; 
+            border-top: 2px dashed #ccc; 
+            padding-top: 15px; 
           }
         </style>
       </head>
@@ -328,27 +349,35 @@ export default function BillingPage() {
           <div><strong>Patient:</strong> ${selectedPatient.full_name}</div>
           <div><strong>ID:</strong> ${selectedPatient.patient_id}</div>
         </div>
-        <div class="items-header">
-          <span>Item</span>
-          <span>Qty</span>
-          <span>Rate</span>
-          <span>Amount</span>
-        </div>
-        ${billItems.map(item => `
-          <div class="item">
-            <span>${item.medicine_name}</span>
-            <span>${item.quantity}</span>
-            <span>₹${item.price_per_unit}</span>
-            <span>₹${item.total}</span>
-          </div>
-        `).join('')}
-        <div class="total">
-          <span>TOTAL</span>
-          <span>₹${totalAmount.toFixed(2)}</span>
+        <table class="items-table">
+          <thead>
+            <tr>
+              <th>S.No</th>
+              <th style="text-align:left;">Medicine Name</th>
+              <th>Quantity</th>
+              <th>Rate (₹)</th>
+              <th>Amount (₹)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${billItems.map((item, index) => `
+              <tr>
+                <td style="text-align:center;">${index + 1}</td>
+                <td>${item.medicine_name}</td>
+                <td>${item.quantity}</td>
+                <td>${item.price_per_unit.toFixed(2)}</td>
+                <td>${item.total.toFixed(2)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+        <div class="total-section">
+          <span>TOTAL AMOUNT</span>
+          <span>₹ ${totalAmount.toFixed(2)}</span>
         </div>
         <div class="footer">
-          Thank you for your visit!<br/>
-          Get well soon!
+          Thank you for visiting! Get well soon!<br/>
+          <small>This is a computer generated bill.</small>
         </div>
         <script>window.onload = function() { window.print(); }</script>
       </body>
