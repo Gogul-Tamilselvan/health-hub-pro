@@ -211,23 +211,25 @@
   }
 
   html, body {
-    width: 210mm;
-    min-height: 297mm;
+    width: 100%;
+    min-height: auto;
     margin: 0 !important;
     padding: 0 !important;
     background: white !important;
     color: black !important;
-    font-size: 12pt !important;
+    font-size: 11pt !important;
   }
 
-  .no-print,
-  .no-print *,
+  .no-print {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
   header,
   nav,
   aside,
   [data-sidebar],
-  .sidebar,
-  button:not(.print-btn) {
+  .sidebar {
     display: none !important;
     visibility: hidden !important;
   }
@@ -247,18 +249,46 @@
     width: 100% !important;
     height: auto !important;
     background: white !important;
-    padding: 20mm !important;
+    padding: 15mm !important;
     margin: 0 !important;
     box-shadow: none !important;
     border: none !important;
   }
 
+  /* Patient list print styles */
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
   .card-medical {
-    display: none !important;
+    box-shadow: none !important;
+    border: 1px solid #ccc !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+  }
+
+  .table-medical {
+    width: 100% !important;
+  }
+
+  .table-medical th {
+    background: #f3f4f6 !important;
+    padding: 8px !important;
+    font-size: 10pt !important;
+  }
+
+  .table-medical td {
+    padding: 6px 8px !important;
+    font-size: 10pt !important;
+  }
+
+  .badge-status {
+    border: 1px solid currentColor !important;
   }
 
   @page {
-    margin: 0;
+    margin: 10mm;
     size: A4 portrait;
   }
 }
