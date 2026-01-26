@@ -522,20 +522,23 @@ export default function MedicinesList() {
                   </tr>
                 ) : (
                   filteredMedicines.map((medicine) => {
+                    const isOutOfStock = medicine.quantity === 0;
                     const isLowStock = medicine.quantity <= medicine.low_stock_threshold;
                     const isExpiringSoon = new Date(medicine.expiry_date) < new Date(Date.now() + 90 * 24 * 60 * 60 * 1000);
                     
                     return (
-                      <tr key={medicine.id} className={cn(isLowStock && "bg-warning/5")}>
+                      <tr key={medicine.id} className={cn(
+                        isOutOfStock ? "bg-destructive/5" : isLowStock && "bg-warning/5"
+                      )}>
                         <td>
                           <div className="flex items-center gap-3">
                             <div className={cn(
                               "w-8 h-8 rounded-lg flex items-center justify-center",
-                              isLowStock ? "bg-warning/10" : "bg-primary/10"
+                              isOutOfStock ? "bg-destructive/10" : isLowStock ? "bg-warning/10" : "bg-primary/10"
                             )}>
                               <Pill className={cn(
                                 "w-4 h-4",
-                                isLowStock ? "text-warning" : "text-primary"
+                                isOutOfStock ? "text-destructive" : isLowStock ? "text-warning" : "text-primary"
                               )} />
                             </div>
                             <span className="font-medium">{medicine.name}</span>
@@ -548,10 +551,10 @@ export default function MedicinesList() {
                         </td>
                         <td className={cn(
                           "font-medium",
-                          isLowStock && "text-warning"
+                          isOutOfStock ? "text-destructive" : isLowStock && "text-warning"
                         )}>
                           {medicine.quantity}
-                          {isLowStock && (
+                          {(isOutOfStock || isLowStock) && (
                             <AlertTriangle className="inline w-4 h-4 ml-1" />
                           )}
                         </td>
@@ -563,7 +566,11 @@ export default function MedicinesList() {
                           {new Date(medicine.expiry_date).toLocaleDateString()}
                         </td>
                         <td>
-                          {isLowStock ? (
+                          {isOutOfStock ? (
+                            <span className="badge-status bg-destructive/10 text-destructive">
+                              Out of Stock
+                            </span>
+                          ) : isLowStock ? (
                             <span className="badge-status bg-warning/10 text-warning">
                               Low Stock
                             </span>

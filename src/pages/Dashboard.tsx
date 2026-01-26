@@ -212,26 +212,45 @@ export default function Dashboard() {
             </div>
           ) : (
             <div className="space-y-4">
-              {lowStockMedicines.slice(0, 5).map((medicine) => (
-                <div 
-                  key={medicine.id} 
-                  className="flex items-center justify-between p-3 rounded-lg bg-destructive/5 border border-destructive/20"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-destructive/10 flex items-center justify-center">
-                      <Pill className="w-5 h-5 text-destructive" />
+              {lowStockMedicines.slice(0, 5).map((medicine) => {
+                const isOutOfStock = medicine.quantity === 0;
+                return (
+                  <div 
+                    key={medicine.id} 
+                    className={cn(
+                      "flex items-center justify-between p-3 rounded-lg border",
+                      isOutOfStock 
+                        ? "bg-destructive/10 border-destructive/30" 
+                        : "bg-warning/5 border-warning/20"
+                    )}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className={cn(
+                        "w-10 h-10 rounded-lg flex items-center justify-center",
+                        isOutOfStock ? "bg-destructive/20" : "bg-warning/10"
+                      )}>
+                        <Pill className={cn(
+                          "w-5 h-5",
+                          isOutOfStock ? "text-destructive" : "text-warning"
+                        )} />
+                      </div>
+                      <div>
+                        <p className="font-medium text-foreground">{medicine.name}</p>
+                        <p className="text-sm text-muted-foreground">{medicine.category}</p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="font-medium text-foreground">{medicine.name}</p>
-                      <p className="text-sm text-muted-foreground">{medicine.category}</p>
+                    <div className="text-right">
+                      <p className={cn(
+                        "font-semibold",
+                        isOutOfStock ? "text-destructive" : "text-warning"
+                      )}>
+                        {isOutOfStock ? 'Out of Stock' : `${medicine.quantity} left`}
+                      </p>
+                      <p className="text-xs text-muted-foreground">Min: {medicine.low_stock_threshold}</p>
                     </div>
                   </div>
-                  <div className="text-right">
-                    <p className="text-destructive font-semibold">{medicine.quantity} left</p>
-                    <p className="text-xs text-muted-foreground">Min: {medicine.low_stock_threshold}</p>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
