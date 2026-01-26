@@ -11,11 +11,10 @@ import {
   MoreVertical,
   Eye,
   Edit,
-  Trash2,
-  Calendar,
+  CheckCircle,
   Loader2
 } from 'lucide-react';
-import { usePatients } from '@/hooks/usePatients';
+import { usePatients, useMarkAttended } from '@/hooks/usePatients';
 import { cn } from '@/lib/utils';
 import { Link } from 'react-router-dom';
 import {
@@ -31,26 +30,39 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { toast } from 'sonner';
 
 export default function PatientsList() {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [dateFilter, setDateFilter] = useState<string>('');
 
   const { data: patients, isLoading, error } = usePatients();
+  const markAttended = useMarkAttended();
 
-  const filteredPatients = (patients || []).filter((patient: any) => {
+  // Filter only today's patients
+  const today = new Date().toISOString().split('T')[0];
+  const todayPatients = (patients || []).filter((patient: any) => 
+    patient.admission_date === today
+  );
+
+  const filteredPatients = todayPatients.filter((patient: any) => {
     const matchesSearch = patient.full_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
                          patient.patient_id.toLowerCase().includes(searchQuery.toLowerCase()) ||
                          patient.phone.includes(searchQuery);
     
     const matchesStatus = statusFilter === 'all' || patient.status === statusFilter;
-    
-    const matchesDate = !dateFilter || 
-                       patient.admission_date === dateFilter;
 
-    return matchesSearch && matchesStatus && matchesDate;
+    return matchesSearch && matchesStatus;
   });
+
+  const handleMarkAttended = async (patientId: string) => {
+    try {
+      await markAttended.mutateAsync(patientId);
+      toast.success('Patient marked as attended');
+    } catch (error: any) {
+      toast.error('Failed to update status: ' + error.message);
+    }
+  };
 
   const handlePrint = () => {
     window.print();
@@ -69,9 +81,14 @@ export default function PatientsList() {
   return (
     <MainLayout requiredRoles={['admin', 'receptionist']}>
       <PageHeader 
-        title="Patients"
-        description="Manage all patient records and admissions"
+        title="Today's Patients"
+        description={`Patients registered on ${new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}`}
       >
+        <Link to="/patients/all">
+          <Button variant="outline" className="gap-2">
+            View All Patients
+          </Button>
+        </Link>
         <Button variant="outline" onClick={handlePrint} className="gap-2 no-print">
           <Printer className="w-4 h-4" />
           Print
@@ -107,15 +124,6 @@ export default function PatientsList() {
               <SelectItem value="not_attended">Not Attended</SelectItem>
             </SelectContent>
           </Select>
-          <div className="relative">
-            <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input
-              type="date"
-              value={dateFilter}
-              onChange={(e) => setDateFilter(e.target.value)}
-              className="pl-9 w-full md:w-[180px]"
-            />
-          </div>
         </div>
       </div>
 
@@ -135,8 +143,6 @@ export default function PatientsList() {
                   <th>Age/Gender</th>
                   <th>Phone</th>
                   <th>Health Problem</th>
-                  <th>Doctor</th>
-                  <th>Admission Date</th>
                   <th>Status</th>
                   <th className="no-print">Actions</th>
                 </tr>
@@ -144,8 +150,8 @@ export default function PatientsList() {
               <tbody>
                 {filteredPatients.length === 0 ? (
                   <tr>
-                    <td colSpan={9} className="text-center py-8 text-muted-foreground">
-                      No patients found
+                    <td colSpan={7} className="text-center py-8 text-muted-foreground">
+                      No patients registered today
                     </td>
                   </tr>
                 ) : (
@@ -169,13 +175,9 @@ export default function PatientsList() {
                       <td className="max-w-[200px] truncate" title={patient.health_problem}>
                         {patient.health_problem}
                       </td>
-                      <td className="text-muted-foreground">{patient.assignedDoctorName}</td>
-                      <td>
-                        {new Date(patient.admission_date).toLocaleDateString()}
-                      </td>
                       <td>
                         <span className={cn(
-                          "badge-status capitalize",
+                          "badge-status",
                           patient.status === 'attended' && "badge-attended",
                           patient.status === 'not_attended' && "badge-not-attended"
                         )}>
@@ -190,6 +192,15 @@ export default function PatientsList() {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
+                            {patient.status === 'not_attended' && (
+                              <DropdownMenuItem 
+                                className="gap-2"
+                                onClick={() => handleMarkAttended(patient.id)}
+                              >
+                                <CheckCircle className="w-4 h-4" />
+                                Mark as Attended
+                              </DropdownMenuItem>
+                            )}
                             <DropdownMenuItem className="gap-2">
                               <Eye className="w-4 h-4" />
                               View Details
@@ -197,14 +208,6 @@ export default function PatientsList() {
                             <DropdownMenuItem className="gap-2">
                               <Edit className="w-4 h-4" />
                               Edit Patient
-                            </DropdownMenuItem>
-                            <DropdownMenuItem className="gap-2">
-                              <Printer className="w-4 h-4" />
-                              Print Details
-                            </DropdownMenuItem>
-                            <DropdownMenuItem className="gap-2 text-destructive">
-                              <Trash2 className="w-4 h-4" />
-                              Delete
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -221,16 +224,16 @@ export default function PatientsList() {
       {/* Summary */}
       <div className="mt-4 flex items-center justify-between text-sm text-muted-foreground no-print">
         <p>
-          Showing {filteredPatients.length} of {patients?.length || 0} patients
+          Showing {filteredPatients.length} of {todayPatients.length} today's patients
         </p>
         <div className="flex items-center gap-4">
           <span className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-success" />
-            Attended: {(patients || []).filter((p: any) => p.status === 'attended').length}
+            Attended: {todayPatients.filter((p: any) => p.status === 'attended').length}
           </span>
           <span className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-warning" />
-            Not Attended: {(patients || []).filter((p: any) => p.status === 'not_attended').length}
+            Not Attended: {todayPatients.filter((p: any) => p.status === 'not_attended').length}
           </span>
         </div>
       </div>
