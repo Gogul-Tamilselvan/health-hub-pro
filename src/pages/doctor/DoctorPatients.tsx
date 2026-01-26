@@ -9,28 +9,43 @@ import {
   Eye,
   Stethoscope,
   CheckCircle,
-  AlertCircle
+  AlertCircle,
+  Loader2
 } from 'lucide-react';
-import { mockPatients, mockDoctors } from '@/data/mockData';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/contexts/AuthContext';
+import { usePatients } from '@/hooks/usePatients';
+import { useDoctors } from '@/hooks/useDoctors';
 
 export default function DoctorPatients() {
   const { user } = useAuth();
   const [searchQuery, setSearchQuery] = useState('');
-
-  // Get doctor info - in real app, would use user ID to get doctor
-  const currentDoctor = mockDoctors[0]; // Dr. John Smith
+  
+  const { data: patients, isLoading: patientsLoading } = usePatients();
+  const { data: doctors } = useDoctors();
+  
+  // Find the current doctor based on user ID
+  const currentDoctor = doctors?.find(d => d.user_id === user?.id);
   
   // Filter patients assigned to current doctor
-  const myPatients = mockPatients.filter(p => 
-    p.assignedDoctorId === currentDoctor.id && p.status !== 'discharged'
+  const myPatients = (patients || []).filter(p => 
+    p.assigned_doctor_id === currentDoctor?.id && p.status !== 'discharged'
   );
 
   const filteredPatients = myPatients.filter(patient => 
-    patient.fullName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    patient.patientId.toLowerCase().includes(searchQuery.toLowerCase())
+    patient.full_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    patient.patient_id.toLowerCase().includes(searchQuery.toLowerCase())
   );
+
+  if (patientsLoading) {
+    return (
+      <MainLayout requiredRoles={['doctor']}>
+        <div className="flex items-center justify-center h-64">
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        </div>
+      </MainLayout>
+    );
+  }
 
   return (
     <MainLayout requiredRoles={['doctor']}>
@@ -69,18 +84,18 @@ export default function DoctorPatients() {
           </div>
         ) : (
           filteredPatients.map((patient) => (
-            <div key={patient.id} className="card-medical p-6 group hover:shadow-medical-lg transition-all">
+            <div key={patient.id} className="card-medical p-6 group hover:shadow-lg transition-all">
               <div className="flex items-start justify-between mb-4">
                 <div className="flex items-center gap-3">
                   <div className={cn(
                     "w-12 h-12 rounded-full flex items-center justify-center text-lg font-semibold",
                     patient.status === 'critical' ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary"
                   )}>
-                    {patient.fullName.charAt(0)}
+                    {patient.full_name.charAt(0)}
                   </div>
                   <div>
-                    <h3 className="font-semibold text-foreground">{patient.fullName}</h3>
-                    <p className="text-sm text-muted-foreground font-mono">{patient.patientId}</p>
+                    <h3 className="font-semibold text-foreground">{patient.full_name}</h3>
+                    <p className="text-sm text-muted-foreground font-mono">{patient.patient_id}</p>
                   </div>
                 </div>
                 <span className={cn(
@@ -101,13 +116,13 @@ export default function DoctorPatients() {
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">Admitted</span>
                   <span className="font-medium">
-                    {new Date(patient.admissionDate).toLocaleDateString()}
+                    {patient.admission_date ? new Date(patient.admission_date).toLocaleDateString('en-IN') : '-'}
                   </span>
                 </div>
                 <div className="pt-3 border-t border-border">
                   <p className="text-sm text-muted-foreground mb-1">Health Problem</p>
                   <p className="text-sm font-medium text-foreground line-clamp-2">
-                    {patient.healthProblem}
+                    {patient.health_problem}
                   </p>
                 </div>
               </div>
