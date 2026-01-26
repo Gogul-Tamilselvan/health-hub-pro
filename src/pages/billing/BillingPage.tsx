@@ -218,42 +218,115 @@ export default function BillingPage() {
           * { margin: 0; padding: 0; box-sizing: border-box; }
           @page { size: 80mm auto; margin: 0; }
           body { 
-            font-family: 'Courier New', monospace;
+            font-family: Arial, sans-serif;
             width: 80mm;
-            padding: 4mm;
+            padding: 3mm;
             margin: 0 auto;
+            font-size: 10px;
           }
-          .header { text-align: center; margin-bottom: 10px; border-bottom: 1px dashed #000; padding-bottom: 10px; }
-          .hospital-name { font-size: 14px; font-weight: bold; }
-          .subtitle { font-size: 10px; margin-top: 4px; }
-          .bill-number { font-size: 9px; margin-top: 4px; color: #666; }
-          .patient-info { margin: 10px 0; font-size: 11px; border-bottom: 1px dashed #000; padding-bottom: 10px; }
-          .patient-info div { margin: 3px 0; }
-          .items-header { display: flex; font-size: 10px; font-weight: bold; border-bottom: 1px solid #000; padding: 5px 0; }
+          .letterhead {
+            border: 2px solid #1a365d;
+            border-radius: 4px;
+            padding: 6px 8px;
+            margin-bottom: 8px;
+          }
+          .main-title {
+            background: #1a365d;
+            color: white;
+            text-align: center;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 9px;
+            font-weight: bold;
+            margin-bottom: 6px;
+          }
+          .header-content {
+            display: flex;
+            justify-content: space-between;
+            font-size: 8px;
+            line-height: 1.4;
+          }
+          .header-left { text-align: left; }
+          .header-right { text-align: right; }
+          .doctor-name { font-weight: bold; font-size: 9px; }
+          .header-divider {
+            border-top: 2px solid #1a365d;
+            margin-top: 6px;
+          }
+          .bill-info {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+            font-size: 9px;
+          }
+          .patient-info { 
+            margin: 6px 0; 
+            font-size: 9px; 
+            padding-bottom: 6px;
+            border-bottom: 1px dashed #000; 
+          }
+          .patient-info div { margin: 2px 0; }
+          .items-header { 
+            display: flex; 
+            font-size: 9px; 
+            font-weight: bold; 
+            border-bottom: 1px solid #000; 
+            padding: 4px 0; 
+            background: #f0f0f0;
+          }
           .items-header span:nth-child(1) { flex: 2; }
           .items-header span:nth-child(2) { flex: 1; text-align: center; }
           .items-header span:nth-child(3) { flex: 1; text-align: right; }
           .items-header span:nth-child(4) { flex: 1; text-align: right; }
-          .item { display: flex; font-size: 10px; padding: 4px 0; border-bottom: 1px dotted #ccc; }
+          .item { display: flex; font-size: 9px; padding: 3px 0; border-bottom: 1px dotted #ccc; }
           .item span:nth-child(1) { flex: 2; }
           .item span:nth-child(2) { flex: 1; text-align: center; }
           .item span:nth-child(3) { flex: 1; text-align: right; }
           .item span:nth-child(4) { flex: 1; text-align: right; }
-          .total { margin-top: 10px; padding-top: 10px; border-top: 2px solid #000; font-size: 14px; font-weight: bold; display: flex; justify-content: space-between; }
-          .footer { margin-top: 15px; text-align: center; font-size: 9px; color: #666; border-top: 1px dashed #000; padding-top: 10px; }
+          .total { 
+            margin-top: 8px; 
+            padding-top: 6px; 
+            border-top: 2px solid #000; 
+            font-size: 12px; 
+            font-weight: bold; 
+            display: flex; 
+            justify-content: space-between; 
+          }
+          .footer { 
+            margin-top: 10px; 
+            text-align: center; 
+            font-size: 8px; 
+            color: #666; 
+            border-top: 1px dashed #000; 
+            padding-top: 6px; 
+          }
         </style>
       </head>
       <body>
-        <div class="header">
-          <div class="hospital-name">Enathi Siddha Farm</div>
-          <div class="subtitle">Medicine Bill</div>
-          <div class="bill-number">${displayBillNumber}</div>
+        <div class="letterhead">
+          <div class="main-title">100 YEARS MEERA MOHIDEEN MEMORIAL SIDDHA FARM</div>
+          <div class="header-content">
+            <div class="header-left">
+              <div class="doctor-name">M.H.UMAR B.Sc., CHM.,</div>
+              <div>Herbal Medicine Advisor</div>
+              <div>Reg. No. 02858</div>
+              <div>Cell: 9585747555</div>
+            </div>
+            <div class="header-right">
+              <div>R.S. Road,</div>
+              <div>Near Annapoorna Theater</div>
+              <div><strong>PATTUKKOTTAI</strong></div>
+            </div>
+          </div>
+          <div class="header-divider"></div>
+          <div class="bill-info">
+            <span>Bill No: ${displayBillNumber}</span>
+            <span>Date: ${new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+          </div>
         </div>
         <div class="patient-info">
           <div><strong>Patient:</strong> ${selectedPatient.full_name}</div>
           <div><strong>ID:</strong> ${selectedPatient.patient_id}</div>
-          <div><strong>Date:</strong> ${new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
-          <div><strong>Time:</strong> ${new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</div>
         </div>
         <div class="items-header">
           <span>Item</span>
