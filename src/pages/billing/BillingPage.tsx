@@ -520,8 +520,17 @@ export default function BillingPage() {
                     </SelectTrigger>
                     <SelectContent>
                       {medicines?.map((medicine: any) => (
-                        <SelectItem key={medicine.id} value={medicine.id}>
-                          {medicine.name} - {formatCurrency(medicine.price_per_unit)}
+                        <SelectItem 
+                          key={medicine.id} 
+                          value={medicine.id}
+                          disabled={medicine.quantity === 0}
+                        >
+                          <div className="flex items-center justify-between w-full gap-2">
+                            <span>{medicine.name} - {formatCurrency(medicine.price_per_unit)}</span>
+                            <span className={medicine.quantity <= (medicine.low_stock_threshold || 10) ? 'text-destructive font-medium' : 'text-muted-foreground'}>
+                              ({medicine.quantity} in stock)
+                            </span>
+                          </div>
                         </SelectItem>
                       ))}
                     </SelectContent>
