@@ -251,8 +251,10 @@ export default function BillingPage() {
             font-size: 11pt;
             line-height: 1.6;
           }
-          .header-left { text-align: left; }
-          .header-right { text-align: right; }
+          .header-left { text-align: left; flex: 1; }
+          .header-center { text-align: center; flex: 1; display: flex; justify-content: center; align-items: center; }
+          .header-right { text-align: right; flex: 1; }
+          .logo { width: 80px; height: 80px; object-fit: contain; }
           .doctor-name { font-weight: bold; font-size: 12pt; }
           .header-divider {
             border-top: 3px solid #1a365d;
@@ -332,6 +334,9 @@ export default function BillingPage() {
               <div>Herbal Medicine Advisor</div>
               <div>Reg. No. 02858</div>
               <div>Cell: 9585747555</div>
+            </div>
+            <div class="header-center">
+              <img src="/images/logo.png" alt="Logo" class="logo" />
             </div>
             <div class="header-right">
               <div>R.S. Road,</div>
