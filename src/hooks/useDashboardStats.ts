@@ -6,6 +6,10 @@ export interface DashboardStats {
   weeklyEarnings: number;
   monthlyEarnings: number;
   lowStockMedicines: number;
+  todayPaidPatients: number;
+  todayUnpaidPatients: number;
+  todayCollectedAmount: number;
+  todayPendingAmount: number;
 }
 
 export function useDashboardStats() {
@@ -18,11 +22,21 @@ export function useDashboardStats() {
       const thisWeek = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
         .toISOString().split('T')[0];
 
-      // Get today's admissions
-      const { count: todayAdmissions } = await supabase
+      // Get today's admissions with payment info
+      const { data: todayPatientsData } = await supabase
         .from('patients')
-        .select('*', { count: 'exact', head: true })
+        .select('id, consultation_fee, is_paid')
         .eq('admission_date', today);
+
+      const todayAdmissions = todayPatientsData?.length || 0;
+      const todayPaidPatients = todayPatientsData?.filter(p => p.is_paid).length || 0;
+      const todayUnpaidPatients = todayPatientsData?.filter(p => !p.is_paid).length || 0;
+      const todayCollectedAmount = todayPatientsData
+        ?.filter(p => p.is_paid)
+        .reduce((sum, p) => sum + Number(p.consultation_fee || 0), 0) || 0;
+      const todayPendingAmount = todayPatientsData
+        ?.filter(p => !p.is_paid)
+        .reduce((sum, p) => sum + Number(p.consultation_fee || 0), 0) || 0;
 
       // Get earnings
       const { data: allEarnings } = await supabase
@@ -48,6 +62,10 @@ export function useDashboardStats() {
         weeklyEarnings,
         monthlyEarnings,
         lowStockMedicines,
+        todayPaidPatients,
+        todayUnpaidPatients,
+        todayCollectedAmount,
+        todayPendingAmount,
       };
     },
   });
