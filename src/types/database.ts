@@ -37,9 +37,9 @@ export interface Patient {
   age: number;
   gender: Gender;
   phone: string;
-  address: string;
+  address: string | null;
   health_problem: string;
-  assigned_doctor_id: string;
+  assigned_doctor_id: string | null;
   admission_date: string;
   discharge_date: string | null;
   status: PatientStatus;

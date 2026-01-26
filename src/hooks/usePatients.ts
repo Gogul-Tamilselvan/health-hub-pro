@@ -78,7 +78,7 @@ export function useCreatePatient() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (patient: Omit<Patient, 'id' | 'patient_id' | 'created_at' | 'updated_at' | 'admission_date' | 'discharge_date' | 'status'> & { status?: PatientStatus }) => {
+    mutationFn: async (patient: Omit<Patient, 'id' | 'patient_id' | 'created_at' | 'updated_at' | 'admission_date' | 'discharge_date' | 'status' | 'address' | 'assigned_doctor_id'> & { status?: PatientStatus; address?: string; assigned_doctor_id?: string }) => {
       const { data: patientId, error: idError } = await supabase
         .rpc('generate_patient_id');
 

@@ -120,10 +120,10 @@ export type Database = {
       }
       patients: {
         Row: {
-          address: string
+          address: string | null
           admission_date: string | null
           age: number
-          assigned_doctor_id: string
+          assigned_doctor_id: string | null
           created_at: string | null
           discharge_date: string | null
           full_name: string
@@ -136,10 +136,10 @@ export type Database = {
           updated_at: string | null
         }
         Insert: {
-          address: string
+          address?: string | null
           admission_date?: string | null
           age: number
-          assigned_doctor_id: string
+          assigned_doctor_id?: string | null
           created_at?: string | null
           discharge_date?: string | null
           full_name: string
@@ -152,10 +152,10 @@ export type Database = {
           updated_at?: string | null
         }
         Update: {
-          address?: string
+          address?: string | null
           admission_date?: string | null
           age?: number
-          assigned_doctor_id?: string
+          assigned_doctor_id?: string | null
           created_at?: string | null
           discharge_date?: string | null
           full_name?: string
