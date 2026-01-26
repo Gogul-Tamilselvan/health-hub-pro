@@ -20,7 +20,7 @@ export function downloadPatientCard(patient: PatientCardData) {
       <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         @page { 
-          size: 105mm 148mm; 
+          size: 80mm 110mm; 
           margin: 0; 
         }
         body { 
@@ -175,68 +175,69 @@ export function printTokenTicket(patient: PatientCardData) {
       <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         @page { 
-          size: 105mm 148mm; 
+          size: 58mm 80mm; 
           margin: 0; 
         }
         body { 
           font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
           background: white;
-          width: 105mm;
-          min-height: 148mm;
+          width: 58mm;
+          min-height: 80mm;
           margin: 0 auto;
-          padding: 8mm;
+          padding: 4mm;
           display: flex;
+          flex-direction: column;
           flex-direction: column;
           align-items: center;
         }
         .ticket {
           width: 100%;
           text-align: center;
-          border: 2px dashed #10b981;
-          border-radius: 8px;
-          padding: 15px 10px;
+          border: 1px dashed #10b981;
+          border-radius: 4px;
+          padding: 8px 6px;
         }
         .hospital-name {
-          font-size: 14px;
+          font-size: 10px;
           font-weight: bold;
           color: #10b981;
-          margin-bottom: 5px;
+          margin-bottom: 3px;
         }
         .ticket-label {
-          font-size: 10px;
+          font-size: 8px;
           color: #6b7280;
           text-transform: uppercase;
-          letter-spacing: 1px;
-          margin-bottom: 10px;
+          letter-spacing: 0.5px;
+          margin-bottom: 5px;
         }
         .token-number {
-          font-size: 72px;
+          font-size: 48px;
           font-weight: bold;
           color: #1f2937;
           line-height: 1;
-          margin: 10px 0;
+          margin: 5px 0;
         }
         .patient-name {
-          font-size: 14px;
+          font-size: 10px;
           font-weight: 600;
           color: #374151;
-          margin: 10px 0 5px;
+          margin: 5px 0 3px;
           max-width: 100%;
           overflow: hidden;
           text-overflow: ellipsis;
           white-space: nowrap;
         }
         .date-time {
-          font-size: 11px;
+          font-size: 8px;
           color: #6b7280;
-          margin-top: 10px;
-          padding-top: 10px;
+          margin-top: 5px;
+          padding-top: 5px;
           border-top: 1px dashed #d1d5db;
         }
         .instruction {
-          font-size: 9px;
+          font-size: 7px;
           color: #9ca3af;
-          margin-top: 10px;
+          margin-top: 5px;
           font-style: italic;
         }
       </style>
