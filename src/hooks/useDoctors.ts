@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { queryKeys, staleTimeConfig } from '@/lib/queryConfig';
 
 export interface DoctorWithProfile {
   id: string;
@@ -13,7 +14,8 @@ export interface DoctorWithProfile {
 
 export function useDoctors() {
   return useQuery({
-    queryKey: ['doctors'],
+    queryKey: queryKeys.doctors.all,
+    staleTime: staleTimeConfig.doctors,
     queryFn: async () => {
       const { data: doctors, error } = await supabase
         .from('doctors')
@@ -45,7 +47,8 @@ export function useDoctors() {
 
 export function useActiveDoctorsCount() {
   return useQuery({
-    queryKey: ['active-doctors-count'],
+    queryKey: queryKeys.doctors.activeCount,
+    staleTime: staleTimeConfig.doctors,
     queryFn: async () => {
       const { count, error } = await supabase
         .from('doctors')
