@@ -58,7 +58,7 @@ export default function Login() {
         
         <div className="relative z-10 flex flex-col justify-center px-12 lg:px-20">
           <div className="flex items-center gap-4 mb-8">
-            <div className="w-20 h-20 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center overflow-hidden">
+            <div className="w-20 h-20 rounded-2xl bg-white flex items-center justify-center overflow-hidden">
               <img src="/images/logo.png" alt="Logo" className="w-16 h-16 object-contain" />
             </div>
             <div>
@@ -84,7 +84,7 @@ export default function Login() {
         <div className="w-full max-w-md">
           {/* Mobile Logo */}
           <div className="flex items-center gap-3 mb-8 lg:hidden">
-            <div className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center overflow-hidden">
+            <div className="w-12 h-12 rounded-xl bg-white flex items-center justify-center overflow-hidden">
               <img src="/images/logo.png" alt="Logo" className="w-10 h-10 object-contain" />
             </div>
             <div>
