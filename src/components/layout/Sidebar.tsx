@@ -36,7 +36,7 @@ const navItems: NavItem[] = [
   { label: 'Medicines', href: '/medicines', icon: Pill, roles: ['doctor', 'receptionist'] },
   { label: 'Billing', href: '/billing', icon: Receipt, roles: ['receptionist'] },
   { label: 'Bills History', href: '/billing/history', icon: History, roles: ['receptionist'] },
-  { label: 'Earnings', href: '/earnings', icon: DollarSign, roles: ['receptionist'] },
+  { label: 'Earnings', href: '/earnings', icon: DollarSign, roles: ['doctor', 'receptionist'] },
 ];
 
 export function Sidebar() {
