@@ -4,22 +4,13 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { Activity, Lock, Mail, AlertCircle, Eye, EyeOff, UserPlus } from 'lucide-react';
-import type { AppRole } from '@/types/database';
 
 export default function Login() {
   const [isSignUp, setIsSignUp] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
-  const [role, setRole] = useState<AppRole>('receptionist');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -34,9 +25,10 @@ export default function Login() {
     setIsLoading(true);
 
     if (isSignUp) {
-      const result = await signup(email, password, fullName, role);
+      // New users are created without a role - must be assigned by receptionist
+      const result = await signup(email, password, fullName);
       if (result.success) {
-        setSuccess('Account created! Please check your email to verify your account.');
+        setSuccess('Account created! Please check your email to verify your account. A receptionist will assign your role.');
         setIsSignUp(false);
       } else {
         setError(result.error || 'Signup failed');
@@ -140,34 +132,21 @@ export default function Login() {
             )}
 
             {isSignUp && (
-              <>
-                <div className="space-y-2">
-                  <Label htmlFor="fullName" className="text-foreground">Full Name</Label>
-                  <Input
-                    id="fullName"
-                    type="text"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Enter your full name"
-                    className="h-12 input-medical"
-                    required
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="role" className="text-foreground">Role</Label>
-                  <Select value={role} onValueChange={(v: AppRole) => setRole(v)}>
-                    <SelectTrigger className="h-12">
-                      <SelectValue placeholder="Select your role" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="admin">Administrator</SelectItem>
-                      <SelectItem value="doctor">Doctor</SelectItem>
-                      <SelectItem value="receptionist">Receptionist</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </>
+              <div className="space-y-2">
+                <Label htmlFor="fullName" className="text-foreground">Full Name</Label>
+                <Input
+                  id="fullName"
+                  type="text"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Enter your full name"
+                  className="h-12 input-medical"
+                  required
+                />
+                <p className="text-xs text-muted-foreground">
+                  Your role will be assigned by a receptionist after registration.
+                </p>
+              </div>
             )}
 
             <div className="space-y-2">
