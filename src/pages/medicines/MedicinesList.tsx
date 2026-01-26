@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { PageHeader } from '@/components/ui/page-header';
 import { Button } from '@/components/ui/button';
@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useMedicines, useCreateMedicine, useDeleteMedicine, useMedicineCategories } from '@/hooks/useMedicines';
 import { cn } from '@/lib/utils';
+import { Medicine } from '@/types/database';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -40,11 +41,15 @@ import {
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
+import { UpdateStockDialog } from '@/components/inventory/UpdateStockDialog';
+import { InventoryPrintView } from '@/components/inventory/InventoryPrintView';
 
 export default function MedicinesList() {
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [showAddDialog, setShowAddDialog] = useState(false);
+  const [stockDialogMedicine, setStockDialogMedicine] = useState<Medicine | null>(null);
+  const printRef = useRef<HTMLDivElement>(null);
   const [newMedicine, setNewMedicine] = useState({
     name: '',
     category: '',
@@ -389,7 +394,10 @@ export default function MedicinesList() {
                                 <Edit className="w-4 h-4" />
                                 Edit
                               </DropdownMenuItem>
-                              <DropdownMenuItem className="gap-2">
+                              <DropdownMenuItem 
+                                className="gap-2"
+                                onClick={() => setStockDialogMedicine(medicine)}
+                              >
                                 <Package className="w-4 h-4" />
                                 Update Stock
                               </DropdownMenuItem>
@@ -412,6 +420,21 @@ export default function MedicinesList() {
           )}
         </div>
       </div>
+
+      {/* Update Stock Dialog */}
+      <UpdateStockDialog
+        medicine={stockDialogMedicine}
+        open={!!stockDialogMedicine}
+        onOpenChange={(open) => !open && setStockDialogMedicine(null)}
+      />
+
+      {/* Print View */}
+      <InventoryPrintView
+        ref={printRef}
+        medicines={filteredMedicines}
+        totalValue={(medicines || []).reduce((sum, m) => sum + (m.quantity * Number(m.price_per_unit)), 0)}
+        lowStockCount={lowStockCount}
+      />
     </MainLayout>
   );
 }
