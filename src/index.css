@@ -241,7 +241,8 @@
     visibility: visible !important;
   }
 
-  .prescription-print-view {
+  .prescription-print-view,
+  .inventory-print-view {
     display: block !important;
     visibility: visible !important;
     position: absolute !important;
