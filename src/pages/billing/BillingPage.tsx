@@ -525,41 +525,58 @@ export default function BillingPage() {
                     <Input
                       placeholder="Type to search medicine..."
                       value={medicineSearch}
-                      onChange={(e) => setMedicineSearch(e.target.value)}
+                      onChange={(e) => {
+                        setMedicineSearch(e.target.value);
+                        setSelectedMedicineId('');
+                      }}
                       className="pl-9"
                     />
                   </div>
                 </div>
-                <div className="space-y-2">
-                  <Label>Select Medicine</Label>
-                  <Select value={selectedMedicineId} onValueChange={setSelectedMedicineId}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select medicine" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {filteredMedicines.length === 0 ? (
-                        <div className="px-3 py-2 text-sm text-muted-foreground">
-                          No medicines found
-                        </div>
-                      ) : (
-                        filteredMedicines.map((medicine: any) => (
-                          <SelectItem 
-                            key={medicine.id} 
-                            value={medicine.id}
-                            disabled={medicine.quantity === 0}
-                          >
-                            <div className="flex items-center justify-between w-full gap-2">
-                              <span>{medicine.name} - {formatCurrency(medicine.price_per_unit)}</span>
-                              <span className={medicine.quantity <= (medicine.low_stock_threshold || 10) ? 'text-destructive font-medium' : 'text-muted-foreground'}>
-                                ({medicine.quantity} in stock)
-                              </span>
-                            </div>
-                          </SelectItem>
-                        ))
-                      )}
-                    </SelectContent>
-                  </Select>
-                </div>
+                
+                {/* Medicine Search Results */}
+                {medicineSearch && (
+                  <div className="max-h-48 overflow-y-auto border rounded-lg divide-y">
+                    {filteredMedicines.length === 0 ? (
+                      <div className="px-3 py-4 text-sm text-muted-foreground text-center">
+                        No medicines found
+                      </div>
+                    ) : (
+                      filteredMedicines.slice(0, 10).map((medicine: any) => (
+                        <button
+                          key={medicine.id}
+                          type="button"
+                          disabled={medicine.quantity === 0}
+                          onClick={() => {
+                            setSelectedMedicineId(medicine.id);
+                            setMedicineSearch(medicine.name);
+                          }}
+                          className={`w-full px-3 py-2 text-left hover:bg-muted/50 transition-colors flex items-center justify-between ${
+                            selectedMedicineId === medicine.id ? 'bg-primary/10' : ''
+                          } ${medicine.quantity === 0 ? 'opacity-50 cursor-not-allowed' : ''}`}
+                        >
+                          <div>
+                            <p className="font-medium text-sm">{medicine.name}</p>
+                            <p className="text-xs text-muted-foreground">{formatCurrency(medicine.price_per_unit)}</p>
+                          </div>
+                          <span className={`text-xs ${medicine.quantity <= (medicine.low_stock_threshold || 10) ? 'text-destructive font-medium' : 'text-muted-foreground'}`}>
+                            {medicine.quantity} in stock
+                          </span>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                )}
+
+                {selectedMedicineId && (
+                  <div className="p-3 bg-primary/5 rounded-lg border border-primary/20">
+                    <p className="text-sm text-muted-foreground">Selected:</p>
+                    <p className="font-medium text-primary">
+                      {medicines?.find((m: any) => m.id === selectedMedicineId)?.name}
+                    </p>
+                  </div>
+                )}
+
                 <div className="space-y-2">
                   <Label>Quantity</Label>
                   <Input
@@ -572,6 +589,7 @@ export default function BillingPage() {
                 <Button 
                   className="w-full btn-medical gap-2"
                   onClick={handleAddItem}
+                  disabled={!selectedMedicineId}
                 >
                   <Plus className="w-4 h-4" />
                   Add to Bill
