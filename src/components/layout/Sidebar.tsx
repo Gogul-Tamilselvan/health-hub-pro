@@ -69,7 +69,7 @@ export function Sidebar() {
       <div className="flex items-center justify-between h-16 px-4 border-b border-sidebar-border">
         {!isCollapsed && (
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center overflow-hidden">
+            <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center overflow-hidden">
               <img src="/images/logo.png" alt="Logo" className="w-8 h-8 object-contain" />
             </div>
             <div>
