@@ -259,19 +259,22 @@ export default function BillingPage() {
         <title>Bill - ${displayBillNumber}</title>
         <style>
           * { margin: 0; padding: 0; box-sizing: border-box; }
-          @page { size: A4; margin: 15mm; }
+         @page { size: 58mm auto;
+ margin: 0;}
+
           @media print {
             body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
           }
           body { 
-            font-family: Arial, sans-serif;
-            width: 100%;
-            max-width: 210mm;
-            padding: 0;
-            margin: 0 auto;
-            font-size: 12pt;
-            line-height: 1.5;
-          }
+  font-family: Arial, sans-serif;
+  width: 80mm;
+  max-width: 80mm;
+  padding: 4mm;
+  margin: 0;
+  font-size: 10pt;
+  line-height: 1.4;
+}
+
           .letterhead {
             border: 3px solid #1a365d;
             border-radius: 8px;
@@ -434,7 +437,7 @@ export default function BillingPage() {
 
     const blob = new Blob([billHTML], { type: 'text/html' });
     const url = URL.createObjectURL(blob);
-    const printWindow = window.open(url, '_blank', 'width=350,height=600');
+    const printWindow = window.open(url, '_blank', 'width=320,height=600');
     
     if (printWindow) {
       printWindow.onafterprint = () => {
