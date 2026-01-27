@@ -3,6 +3,7 @@ import { MainLayout } from '@/components/layout/MainLayout';
 import { PageHeader } from '@/components/ui/page-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
   Table,
   TableBody,
@@ -24,7 +25,9 @@ import {
   Receipt,
   ArrowLeft,
   Download,
-  Printer
+  Printer,
+  Calendar,
+  X
 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -70,8 +73,6 @@ const generateBillHTML = async (bill: any, items: any[]) => {
           line-height: 1.5;
         }
         .letterhead {
-          border: 3px solid #1a365d;
-          border-radius: 8px;
           padding: 15px 20px;
           margin-bottom: 20px;
         }
@@ -96,15 +97,13 @@ const generateBillHTML = async (bill: any, items: any[]) => {
         .header-right { text-align: right; flex: 1; }
         .logo { width: 80px; height: 80px; object-fit: contain; }
         .doctor-name { font-weight: bold; font-size: 12pt; }
-        .header-divider {
-          border-top: 3px solid #1a365d;
-          margin-top: 15px;
-        }
         .bill-info {
           display: flex;
           justify-content: space-between;
-          padding: 10px 0 0;
+          padding: 15px 0 0;
           font-size: 11pt;
+          margin-top: 15px;
+          border-top: 1px solid #ddd;
         }
         .patient-info { 
           margin: 15px 0; 
@@ -184,7 +183,6 @@ const generateBillHTML = async (bill: any, items: any[]) => {
             <div><strong>PATTUKKOTTAI</strong></div>
           </div>
         </div>
-        <div class="header-divider"></div>
         <div class="bill-info">
           <span>Bill No: ${bill.bill_number}</span>
           <span>Date: ${new Date(bill.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
@@ -233,6 +231,8 @@ export default function BillsHistory() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedBill, setSelectedBill] = useState<any>(null);
   const [downloadingBillId, setDownloadingBillId] = useState<string | null>(null);
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
 
   const { data: bills, isLoading } = useQuery({
     queryKey: ['bills'],
@@ -271,12 +271,26 @@ export default function BillsHistory() {
 
   const filteredBills = (bills || []).filter((bill: any) => {
     const searchLower = searchQuery.toLowerCase();
-    return (
+    const matchesSearch = (
       bill.bill_number.toLowerCase().includes(searchLower) ||
       bill.patients?.full_name?.toLowerCase().includes(searchLower) ||
       bill.patients?.patient_id?.toLowerCase().includes(searchLower)
     );
+
+    // Date range filter
+    const billDate = new Date(bill.created_at);
+    const billDateStr = billDate.toISOString().split('T')[0];
+    
+    const matchesStartDate = !startDate || billDateStr >= startDate;
+    const matchesEndDate = !endDate || billDateStr <= endDate;
+
+    return matchesSearch && matchesStartDate && matchesEndDate;
   });
+
+  const clearDateFilters = () => {
+    setStartDate('');
+    setEndDate('');
+  };
 
   const handleDownloadBill = async (bill: any) => {
     setDownloadingBillId(bill.id);
@@ -343,8 +357,9 @@ export default function BillsHistory() {
         </Link>
       </PageHeader>
 
-      {/* Search */}
-      <div className="card-medical p-4 mb-6">
+      {/* Filters */}
+      <div className="card-medical p-4 mb-6 space-y-4">
+        {/* Search */}
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
@@ -353,6 +368,47 @@ export default function BillsHistory() {
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-9 max-w-md"
           />
+        </div>
+
+        {/* Date Range Filter */}
+        <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-end">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Calendar className="w-4 h-4" />
+            <span>Date Range:</span>
+          </div>
+          <div className="flex flex-wrap gap-3 items-end">
+            <div className="space-y-1">
+              <Label htmlFor="startDate" className="text-xs">From</Label>
+              <Input
+                id="startDate"
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                className="w-40"
+              />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="endDate" className="text-xs">To</Label>
+              <Input
+                id="endDate"
+                type="date"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                className="w-40"
+              />
+            </div>
+            {(startDate || endDate) && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={clearDateFilters}
+                className="gap-1 text-muted-foreground"
+              >
+                <X className="w-4 h-4" />
+                Clear
+              </Button>
+            )}
+          </div>
         </div>
       </div>
 
