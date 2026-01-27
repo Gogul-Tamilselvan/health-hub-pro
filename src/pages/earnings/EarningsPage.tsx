@@ -158,12 +158,7 @@ export default function EarningsPage() {
               <SelectItem value="yearly">Yearly</SelectItem>
             </SelectContent>
           </Select>
-          <Select 
-            value={typeFilter} 
-            onValueChange={(value: string) => {
-              setTypeFilter(value as 'all' | 'consultation' | 'admission' | 'medicine');
-            }}
-          >
+          <Select value={typeFilter} onValueChange={(v: any) => setTypeFilter(v)}>
             <SelectTrigger className="w-full sm:w-[140px]">
               <SelectValue placeholder="Type" />
             </SelectTrigger>

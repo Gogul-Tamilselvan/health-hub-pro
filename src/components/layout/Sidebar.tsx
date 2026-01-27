@@ -27,13 +27,13 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, roles: ['doctor', 'receptionist'] },
-  { label: 'Add Patient', href: '/patients/new', icon: UserPlus, roles: ['receptionist'] },
   { label: "Today's Patients", href: '/patients', icon: Users, roles: ['receptionist'] },
-  { label: 'Waiting Patients', href: '/doctor/patients', icon: Stethoscope, roles: ['doctor'] },
   { label: 'All Patients', href: '/patients/all', icon: Users, roles: ['receptionist'] },
+  { label: 'Waiting Patients', href: '/doctor/patients', icon: Stethoscope, roles: ['doctor'] },
+  { label: 'Add Patient', href: '/patients/new', icon: UserPlus, roles: ['receptionist'] },
+  { label: 'Medicines', href: '/medicines', icon: Pill, roles: ['doctor', 'receptionist'] },
   { label: 'Billing', href: '/billing', icon: Receipt, roles: ['receptionist'] },
   { label: 'Bills History', href: '/billing/history', icon: History, roles: ['receptionist'] },
-  { label: 'Medicines', href: '/medicines', icon: Pill, roles: ['doctor', 'receptionist'] },
   { label: 'Earnings', href: '/earnings', icon: DollarSign, roles: ['doctor', 'receptionist'] },
 ];
 

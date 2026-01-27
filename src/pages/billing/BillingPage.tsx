@@ -273,6 +273,8 @@ export default function BillingPage() {
             line-height: 1.5;
           }
           .letterhead {
+            border: 3px solid #1a365d;
+            border-radius: 8px;
             padding: 15px 20px;
             margin-bottom: 20px;
           }
@@ -297,13 +299,15 @@ export default function BillingPage() {
           .header-right { text-align: right; flex: 1; }
           .logo { width: 80px; height: 80px; object-fit: contain; }
           .doctor-name { font-weight: bold; font-size: 12pt; }
+          .header-divider {
+            border-top: 3px solid #1a365d;
+            margin-top: 15px;
+          }
           .bill-info {
             display: flex;
             justify-content: space-between;
-            padding: 15px 0 0;
+            padding: 10px 0 0;
             font-size: 11pt;
-            margin-top: 15px;
-            border-top: 1px solid #ddd;
           }
           .patient-info { 
             margin: 15px 0; 
@@ -383,6 +387,7 @@ export default function BillingPage() {
               <div><strong>PATTUKKOTTAI</strong></div>
             </div>
           </div>
+          <div class="header-divider"></div>
           <div class="bill-info">
             <span>Bill No: ${displayBillNumber}</span>
             <span>Date: ${new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
