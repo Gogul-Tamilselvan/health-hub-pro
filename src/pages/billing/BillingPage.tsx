@@ -71,34 +71,42 @@ export default function BillingPage() {
   const selectedPatient = todayPatients.find((p: any) => p.id === selectedPatientId);
 
   const totalAmount = useMemo(
-    () => billItems.reduce((sum, i) => sum + i.total, 0),
+    () => billItems.reduce((sum, item) => sum + item.total, 0),
     [billItems]
   );
 
-  // ================= POS PRINT ==================
-  const handlePrintBill = () => {
-    if (!selectedPatient || billItems.length === 0) {
-      toast.error('Select patient and items');
+  // ===================== POS PRINT ======================
+  const handlePrintBill = async () => {
+    if (!selectedPatient) {
+      toast.error('Please select patient');
       return;
     }
 
-    const billNo = savedBillNumber || 'DRAFT';
+    if (billItems.length === 0) {
+      toast.error('Please add medicine');
+      return;
+    }
 
-    const html = `
+    const displayBillNumber = savedBillNumber || 'DRAFT';
+
+    const billHTML = `
 <!DOCTYPE html>
 <html>
 <head>
-<meta charset="UTF-8" />
+<meta charset="UTF-8">
 <title>POS Bill</title>
 
 <style>
-@page { size: 80mm auto; margin: 0; }
+@page {
+  size: 80mm auto;
+  margin: 0;
+}
 
 body {
   width: 80mm;
   margin: 0;
   padding: 6mm;
-  font-family: Arial;
+  font-family: Arial, sans-serif;
   font-size: 11px;
 }
 
@@ -117,13 +125,18 @@ table {
   font-size: 10px;
 }
 
-td, th { padding: 3px 0; }
-.right { text-align: right; }
+th, td {
+  padding: 3px 0;
+}
+
+.right {
+  text-align: right;
+}
 
 .footer {
   text-align: center;
   font-size: 9px;
-  margin-top: 8px;
+  margin-top: 10px;
 }
 </style>
 </head>
@@ -131,16 +144,18 @@ td, th { padding: 3px 0; }
 <body>
 
 <div class="center bold">
-MEERA MOHIDEEN MEMORIAL<br/>
+100 YEARS MEERA MOHIDEEN MEMORIAL<br/>
 SIDDHA FARM
 </div>
 
-<div class="center">Cell: 9585747555</div>
+<div class="center">
+Cell: 9585747555
+</div>
 
 <hr/>
 
 <div>
-Bill No: ${billNo}<br/>
+Bill No: ${displayBillNumber}<br/>
 Date: ${new Date().toLocaleDateString('en-IN')}
 </div>
 
@@ -157,14 +172,14 @@ ID: ${selectedPatient.patient_id}
 <thead>
 <tr>
 <th>Item</th>
-<th class="right">Amt</th>
+<th class="right">Amount</th>
 </tr>
 </thead>
 <tbody>
-${billItems.map(i => `
+${billItems.map((item) => `
 <tr>
-<td>${i.medicine_name} × ${i.quantity}</td>
-<td class="right">₹ ${i.total.toFixed(2)}</td>
+<td>${item.medicine_name} × ${item.quantity}</td>
+<td class="right">₹ ${item.total.toFixed(2)}</td>
 </tr>
 `).join('')}
 </tbody>
@@ -172,7 +187,9 @@ ${billItems.map(i => `
 
 <hr/>
 
-<div class="bold">TOTAL : ₹ ${totalAmount.toFixed(2)}</div>
+<div class="bold">
+TOTAL : ₹ ${totalAmount.toFixed(2)}
+</div>
 
 <hr/>
 
@@ -182,7 +199,7 @@ Get well soon
 </div>
 
 <script>
-window.onload = function() {
+window.onload = function () {
   window.print();
 };
 </script>
@@ -191,35 +208,32 @@ window.onload = function() {
 </html>
 `;
 
-    const blob = new Blob([html], { type: 'text/html' });
+    const blob = new Blob([billHTML], { type: 'text/html' });
     const url = URL.createObjectURL(blob);
 
-    const win = window.open(url, '_blank', 'width=320,height=600');
+    const printWindow = window.open(url, '_blank', 'width=320,height=600');
 
-    if (win) {
-      win.onafterprint = () => {
-        win.close();
+    if (printWindow) {
+      printWindow.onafterprint = () => {
+        printWindow.close();
         URL.revokeObjectURL(url);
       };
     }
   };
-
-  // =================================================
+  // ======================================================
 
   return (
     <MainLayout requiredRoles={['admin', 'receptionist']}>
       <PageHeader
         title="Medicine Billing"
-        description="POS Printer Billing System"
-      >
-        <Button onClick={handlePrintBill}>
+        description="POS Printer Billing"
+      />
+
+      <div className="p-6">
+        <Button remember onClick={handlePrintBill}>
           <Printer className="w-4 h-4 mr-2" />
           Print POS Bill
         </Button>
-      </PageHeader>
-
-      <div className="p-6 text-center text-muted-foreground">
-        Billing UI remains same — POS print ready ✅
       </div>
     </MainLayout>
   );
