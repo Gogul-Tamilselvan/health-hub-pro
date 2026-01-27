@@ -251,6 +251,7 @@ export default function BillingPage() {
       console.error('Failed to load logo:', e);
     }
 
+    // POS Thermal Printer Bill (80mm width)
     const billHTML = `
       <!DOCTYPE html>
       <html>
@@ -258,186 +259,239 @@ export default function BillingPage() {
         <meta charset="UTF-8">
         <title>Bill - ${displayBillNumber}</title>
         <style>
-          * { margin: 0; padding: 0; box-sizing: border-box; }
-         @page { size: 58mm auto;
- margin: 0;}
-
+          * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+          }
+          @page { 
+            size: 80mm auto;
+            margin: 0mm;
+          }
           @media print {
-            body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            body { 
+              -webkit-print-color-adjust: exact; 
+              print-color-adjust: exact; 
+            }
           }
           body { 
-  font-family: Arial, sans-serif;
-  width: 80mm;
-  max-width: 80mm;
-  padding: 4mm;
-  margin: 0;
-  font-size: 10pt;
-  line-height: 1.4;
-}
-
-          .letterhead {
-            border: 3px solid #1a365d;
-            border-radius: 8px;
-            padding: 15px 20px;
-            margin-bottom: 20px;
+            font-family: 'Courier New', monospace;
+            width: 80mm;
+            padding: 5mm;
+            margin: 0 auto;
+            font-size: 9pt;
+            line-height: 1.3;
+            color: #000;
           }
-          .main-title {
-            background: #1a365d;
-            color: white;
+          .header {
             text-align: center;
-            padding: 8px 20px;
-            border-radius: 20px;
-            font-size: 14pt;
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 2px dashed #000;
+          }
+          .logo {
+            width: 50px;
+            height: 50px;
+            margin: 0 auto 5px;
+            display: block;
+          }
+          .clinic-name {
             font-weight: bold;
-            margin-bottom: 15px;
+            font-size: 10pt;
+            margin-bottom: 3px;
+            text-transform: uppercase;
           }
-          .header-content {
-            display: flex;
-            justify-content: space-between;
-            font-size: 11pt;
-            line-height: 1.6;
+          .clinic-subtitle {
+            font-size: 8pt;
+            margin-bottom: 2px;
           }
-          .header-left { text-align: left; flex: 1; }
-          .header-center { text-align: center; flex: 1; display: flex; justify-content: center; align-items: center; }
-          .header-right { text-align: right; flex: 1; }
-          .logo { width: 80px; height: 80px; object-fit: contain; }
-          .doctor-name { font-weight: bold; font-size: 12pt; }
-          .header-divider {
-            border-top: 3px solid #1a365d;
-            margin-top: 15px;
+          .doctor-name {
+            font-weight: bold;
+            font-size: 9pt;
+            margin-top: 4px;
+          }
+          .doctor-details {
+            font-size: 8pt;
+            line-height: 1.4;
+          }
+          .clinic-address {
+            font-size: 8pt;
+            margin-top: 3px;
           }
           .bill-info {
+            margin: 8px 0;
+            padding: 6px 0;
+            border-top: 1px dashed #000;
+            border-bottom: 1px dashed #000;
+            font-size: 8pt;
+          }
+          .bill-info-row {
             display: flex;
             justify-content: space-between;
-            padding: 10px 0 0;
+            margin: 2px 0;
+          }
+          .patient-info {
+            margin: 8px 0;
+            padding: 6px 0;
+            border-bottom: 1px dashed #000;
+            font-size: 8pt;
+          }
+          .patient-row {
+            display: flex;
+            margin: 2px 0;
+          }
+          .patient-label {
+            font-weight: bold;
+            width: 60px;
+            flex-shrink: 0;
+          }
+          .items-header {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            margin: 8px 0 5px;
+            padding-bottom: 3px;
+            border-bottom: 1px solid #000;
+            font-size: 8pt;
+          }
+          .item-row {
+            margin: 5px 0;
+            font-size: 8pt;
+          }
+          .item-name {
+            font-weight: bold;
+            margin-bottom: 2px;
+          }
+          .item-details {
+            display: flex;
+            justify-content: space-between;
+            font-size: 8pt;
+            color: #333;
+          }
+          .separator {
+            border-top: 1px dashed #000;
+            margin: 8px 0;
+          }
+          .total-section {
+            margin: 8px 0;
+            padding: 6px 0;
+            border-top: 2px solid #000;
+            border-bottom: 2px solid #000;
+          }
+          .total-row {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
             font-size: 11pt;
+            margin: 2px 0;
           }
-          .patient-info { 
-            margin: 15px 0; 
-            font-size: 11pt; 
-            padding: 15px;
-            background: #f8f9fa;
-            border-radius: 6px;
-          }
-          .patient-info div { margin: 5px 0; }
-          .items-table {
-            width: 100%;
-            border-collapse: collapse;
+          .footer {
             margin-top: 10px;
+            text-align: center;
+            font-size: 8pt;
+            padding-top: 8px;
+            border-top: 1px dashed #000;
           }
-          .items-table th {
-            background: #1a365d;
-            color: white;
-            padding: 12px 15px;
-            text-align: left;
-            font-size: 11pt;
+          .footer-msg {
+            margin: 3px 0;
           }
-          .items-table th:nth-child(2),
-          .items-table th:nth-child(3),
-          .items-table th:nth-child(4) {
-            text-align: right;
-          }
-          .items-table td {
-            padding: 10px 15px;
-            border-bottom: 1px solid #ddd;
-            font-size: 11pt;
-          }
-          .items-table td:nth-child(2),
-          .items-table td:nth-child(3),
-          .items-table td:nth-child(4) {
-            text-align: right;
-          }
-          .items-table tr:nth-child(even) {
-            background: #f8f9fa;
-          }
-          .total-section { 
-            margin-top: 20px; 
-            padding: 15px 20px; 
-            background: #1a365d;
-            color: white;
-            border-radius: 6px;
-            font-size: 14pt; 
-            font-weight: bold; 
-            display: flex; 
-            justify-content: space-between; 
-          }
-          .footer { 
-            margin-top: 40px; 
-            text-align: center; 
-            font-size: 10pt; 
-            color: #666; 
-            border-top: 2px dashed #ccc; 
-            padding-top: 15px; 
-          }
+          .text-center { text-align: center; }
+          .text-right { text-align: right; }
+          .bold { font-weight: bold; }
+          .small { font-size: 7pt; }
         </style>
       </head>
       <body>
-        <div class="letterhead">
-          <div class="main-title">100 YEARS MEERA MOHIDEEN MEMORIAL SIDDHA FARM</div>
-          <div class="header-content">
-            <div class="header-left">
-              <div class="doctor-name">M.H.UMAR B.Sc., CHM.,</div>
-              <div>Herbal Medicine Advisor</div>
-              <div>Reg. No. 02858</div>
-              <div>Cell: 9585747555</div>
-            </div>
-            <div class="header-center">
-              ${logoBase64 ? `<img src="${logoBase64}" alt="Logo" class="logo" />` : ''}
-            </div>
-            <div class="header-right">
-              <div>R.S. Road,</div>
-              <div>Near Annapoorna Theater</div>
-              <div><strong>PATTUKKOTTAI</strong></div>
-            </div>
+        <div class="header">
+          ${logoBase64 ? `<img src="${logoBase64}" alt="Logo" class="logo" />` : ''}
+          <div class="clinic-name">100 YEARS MEERA MOHIDEEN</div>
+          <div class="clinic-name">MEMORIAL SIDDHA FARM</div>
+          <div class="doctor-name">M.H.UMAR B.Sc., CHM.</div>
+          <div class="doctor-details">
+            Herbal Medicine Advisor<br/>
+            Reg. No. 02858<br/>
+            Cell: 9585747555
           </div>
-          <div class="header-divider"></div>
-          <div class="bill-info">
-            <span>Bill No: ${displayBillNumber}</span>
-            <span>Date: ${new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+          <div class="clinic-address">
+            R.S. Road, Near Annapoorna Theater<br/>
+            <strong>PATTUKKOTTAI</strong>
           </div>
         </div>
+
+        <div class="bill-info">
+          <div class="bill-info-row">
+            <span><strong>Bill No:</strong></span>
+            <span>${displayBillNumber}</span>
+          </div>
+          <div class="bill-info-row">
+            <span><strong>Date:</strong></span>
+            <span>${new Date().toLocaleDateString('en-IN', { 
+              day: '2-digit', 
+              month: '2-digit', 
+              year: 'numeric' 
+            })} ${new Date().toLocaleTimeString('en-IN', { 
+              hour: '2-digit', 
+              minute: '2-digit',
+              hour12: true 
+            })}</span>
+          </div>
+        </div>
+
         <div class="patient-info">
-          <div><strong>Patient:</strong> ${selectedPatient.full_name}</div>
-          <div><strong>ID:</strong> ${selectedPatient.patient_id}</div>
+          <div class="patient-row">
+            <span class="patient-label">Patient:</span>
+            <span>${selectedPatient.full_name}</span>
+          </div>
+          <div class="patient-row">
+            <span class="patient-label">ID:</span>
+            <span>${selectedPatient.patient_id}</span>
+          </div>
         </div>
-        <table class="items-table">
-          <thead>
-            <tr>
-              <th>S.No</th>
-              <th style="text-align:left;">Medicine Name</th>
-              <th>Quantity</th>
-              <th>Rate (₹)</th>
-              <th>Amount (₹)</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${billItems.map((item, index) => `
-              <tr>
-                <td style="text-align:center;">${index + 1}</td>
-                <td>${item.medicine_name}</td>
-                <td>${item.quantity}</td>
-                <td>${item.price_per_unit.toFixed(2)}</td>
-                <td>${item.total.toFixed(2)}</td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table>
+
+        <div class="items-header">
+          <span>ITEM</span>
+          <span>AMOUNT</span>
+        </div>
+
+        ${billItems.map((item, index) => `
+          <div class="item-row">
+            <div class="item-name">${index + 1}. ${item.medicine_name}</div>
+            <div class="item-details">
+              <span>${item.quantity} x ₹${item.price_per_unit.toFixed(2)}</span>
+              <span class="bold">₹${item.total.toFixed(2)}</span>
+            </div>
+          </div>
+        `).join('')}
+
+        <div class="separator"></div>
+
         <div class="total-section">
-          <span>TOTAL AMOUNT</span>
-          <span>₹ ${totalAmount.toFixed(2)}</span>
+          <div class="total-row">
+            <span>TOTAL</span>
+            <span>₹ ${totalAmount.toFixed(2)}</span>
+          </div>
         </div>
+
         <div class="footer">
-          Thank you for visiting! Get well soon!<br/>
-          <small>This is a computer generated bill.</small>
+          <div class="footer-msg bold">Thank you for visiting!</div>
+          <div class="footer-msg">Get well soon!</div>
+          <div class="footer-msg small">This is a computer generated bill.</div>
         </div>
-        <script>window.onload = function() { window.print(); }</script>
+
+        <script>
+          window.onload = function() { 
+            setTimeout(function() {
+              window.print(); 
+            }, 250);
+          }
+        </script>
       </body>
       </html>
     `;
 
     const blob = new Blob([billHTML], { type: 'text/html' });
     const url = URL.createObjectURL(blob);
-    const printWindow = window.open(url, '_blank', 'width=320,height=600');
+    const printWindow = window.open(url, '_blank', 'width=350,height=600');
     
     if (printWindow) {
       printWindow.onafterprint = () => {
